@@ -155,3 +155,22 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+
+# Angular build and cache
+/tmp
+/out-tsc
+/bazel-out
+/.angular/cache
+/sass-cache/
+
+# IDE and editor files
+.idea/
+.history/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Local environment configuration
+/src/environments/environment.local.ts
