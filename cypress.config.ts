@@ -12,7 +12,7 @@ export default defineConfig({
     screenshotOnRunFailure: true,
     viewportWidth: 1440,
     viewportHeight: 900,
-    baseUrl: 'http://localhost:4200',
+    baseUrl: 'http://127.0.0.1:4200',
 
     async setupNodeEvents(on, config) {
       await addCucumberPreprocessorPlugin(on, config);
