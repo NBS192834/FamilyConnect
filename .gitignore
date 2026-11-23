@@ -174,3 +174,7 @@ Thumbs.db
 
 # Local environment configuration
 /src/environments/environment.local.ts
+# Cypress generated artifacts
+/cypress/videos/
+/cypress/screenshots/
+/cypress/downloads/
