@@ -1,6 +1,2 @@
-﻿# Default: use LF line endings
+﻿# Use LF line endings for all text files
 * text=auto eol=lf
-
-# Windows scripts
-*.bat text eol=crlf
-*.cmd text eol=crlf
