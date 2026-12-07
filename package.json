@@ -2,6 +2,7 @@
   "name": "family-connect",
   "version": "0.1.0",
   "scripts": {
+    "local": "npm run build && npm run start",
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
@@ -39,6 +40,7 @@
     "@angular/material": "^21.2.14",
     "@angular/platform-browser": "^21.1.0",
     "@angular/router": "^21.1.0",
+    "@supabase/supabase-js": "^2.120.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "^0.16.3"

@@ -1,4 +1,4 @@
-# FamilyConnect â€” Local Development Setup Guide
+﻿# FamilyConnect - Local Development Setup Guide
 
 This guide explains how to prepare your development environment, install dependencies, run FamilyConnect locally, execute tests, and build the application.
 
@@ -50,7 +50,7 @@ The following capabilities are already configured:
 - Code formatting with Prettier
 - Automated CI workflow with separate jobs for code quality, unit tests, production build, and E2E tests
 
-Backend integration and application features will be added in later development phases.
+The Supabase client library and initial Supabase service are configured. Authentication, database operations, and application features will be implemented in later development phases.
 
 ## 2. Prerequisites
 
@@ -127,7 +127,7 @@ ng version
 
 FamilyConnect is hosted on GitHub.
 
-Repository: https://github.com/shankar0928/FamilyConnect
+Repository: https://github.com/NBS192834/FamilyConnect.git
 
 ### Open PowerShell
 
@@ -151,7 +151,7 @@ cd D:\Repositories
 Run:
 
 ```powershell
-git clone https://github.com/shankar0928/FamilyConnect.git
+git clone https://github.com/NBS192834/FamilyConnect.git
 ```
 
 If the repository is private, GitHub may ask you to authenticate. Complete the authentication using the Git credential manager or your configured GitHub authentication method.
@@ -376,7 +376,7 @@ Angular will compile the application using the production build configuration.
 
 ### Build Output
 
-The generated production files are placed in the `dist` directory.
+The generated production files are placed in `dist/FamilyConnect`.
 
 The build output is generated locally and is not committed to Git.
 

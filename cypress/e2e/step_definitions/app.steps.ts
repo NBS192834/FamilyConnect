@@ -12,6 +12,9 @@ Then('the application should load successfully', () => {
   cy.get('app-root').should('exist');
 });
 
-Then('the application title should be visible', () => {
-  cy.get('h1').should('contain.text', 'Hello, FamilyConnect');
+Then('the FamilyConnect header and Dashboard navigation should be visible', () => {
+  cy.get('.app-header').should('be.visible');
+  cy.contains('.brand-name', 'FamilyConnect').should('be.visible');
+  cy.contains('.nav-item', 'Dashboard').should('be.visible');
+  cy.get('.main-content').should('be.visible');
 });
