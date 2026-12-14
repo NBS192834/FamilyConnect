@@ -40,3 +40,7 @@
  .sidebar.mobile-open { transform:translateX(0); }.nav-backdrop.visible { display:block; position:fixed; z-index:25; inset:62px 0 0; width:100%; border:0; background:#10182777; }
  .main-content { padding:20px 14px 30px; }
 }
+
+/* Keep native controls and the full application canvas aligned with the selected theme. */
+.app-shell { color-scheme: light; }
+.app-shell.dark-theme { color-scheme: dark; }
