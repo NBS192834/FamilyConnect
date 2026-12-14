@@ -1,50 +1,43 @@
-<div class="app-shell">
+<div class="app-shell" [class.dark-theme]="isDarkTheme()">
   <header class="app-header">
-    <a class="brand" routerLink="/" aria-label="FamilyConnect home">
-      <img src="assets/icons/family-tree.svg" alt="Family tree" class="brand-icon" />
-      <span class="brand-name">FamilyConnect</span>
-    </a>
-
+    <div class="brand-group">
+      <button class="mobile-menu" type="button" (click)="toggleMobileNav()" aria-label="Toggle navigation">☰</button>
+      <a class="brand" routerLink="/dashboard" aria-label="FamilyConnect home">
+        <span class="brand-mark" aria-hidden="true">✥</span>
+        <span><strong>FamilyConnect</strong><small>Our roots. Our stories. Our family.</small></span>
+      </a>
+    </div>
     <div class="header-actions">
-      <span class="environment-label">Development</span>
-      <button class="profile-button" type="button" aria-label="User profile">
-        <span class="profile-avatar">U</span>
-      </button>
+      <span class="environment"><i></i> Development</span>
+      <button class="theme-button" type="button" (click)="toggleTheme()" [attr.aria-label]="isDarkTheme() ? 'Switch to light theme' : 'Switch to dark theme'">{{ isDarkTheme() ? '☀' : '☾' }}</button>
+      <button class="profile-button" type="button" aria-label="Current user profile"><span class="avatar">U</span><span class="profile-text"><b>Family Admin</b><small>Owner</small></span></button>
     </div>
   </header>
 
   <div class="app-layout">
-    <aside class="sidebar" aria-label="Main navigation">
+    <button class="nav-backdrop" type="button" aria-label="Close navigation" [class.visible]="isMobileNavOpen()" (click)="closeMobileNav()"></button>
+    <aside class="sidebar" [class.mobile-open]="isMobileNavOpen()" aria-label="Main navigation">
+      <div class="family-switcher"><span class="family-emblem">✿</span><span><b>My Family</b><small>Family workspace</small></span><span class="switcher-chevron">⌄</span></div>
       <nav>
-        <a class="nav-item active" routerLink="/" aria-current="page">
-          <span class="nav-icon" aria-hidden="true">⌂</span>
-          <span>Dashboard</span>
-        </a>
-
-        <a class="nav-item" routerLink="/">
-          <span class="nav-icon" aria-hidden="true">♧</span>
-          <span>Family Members</span>
-        </a>
-
-        <a class="nav-item" routerLink="/">
-          <span class="nav-icon" aria-hidden="true">⌘</span>
-          <span>Family Tree</span>
-        </a>
-
-        <a class="nav-item" routerLink="/">
-          <span class="nav-icon" aria-hidden="true">⚙</span>
-          <span>Settings</span>
-        </a>
+        <span class="nav-heading">WORKSPACE</span>
+        @for (item of workspaceNav; track item.route) {
+          <a class="nav-item" [routerLink]="item.route" routerLinkActive="active" (click)="closeMobileNav()">
+            <span class="nav-icon">{{ item.icon }}</span><span>{{ item.label }}</span>
+          </a>
+        }
+        <span class="nav-heading spaced">FAMILY MANAGEMENT</span>
+        @for (item of managementNav; track item.route) {
+          <a class="nav-item" [routerLink]="item.route" routerLinkActive="active" (click)="closeMobileNav()">
+            <span class="nav-icon">{{ item.icon }}</span><span>{{ item.label }}</span>
+            @if (item.route === '/approvals') { <span class="nav-pill">5</span> }
+          </a>
+        }
+        <span class="nav-heading spaced">PREFERENCES</span>
+        <a class="nav-item" routerLink="/settings" routerLinkActive="active" (click)="closeMobileNav()"><span class="nav-icon">⚙</span><span>Settings</span></a>
       </nav>
-
-      <div class="sidebar-footer">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span>Cloud connection not configured</span>
-      </div>
+      <footer class="sidebar-footer"><span class="status-dot"></span><span>Cloud connection not configured</span><small>A place for every generation.</small></footer>
     </aside>
 
-    <main class="main-content">
-      <router-outlet />
-    </main>
+    <main class="main-content" id="main-content"><router-outlet /></main>
   </div>
 </div>
