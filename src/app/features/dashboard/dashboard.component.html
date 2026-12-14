@@ -1,0 +1,38 @@
+<section class="dashboard-page">
+  <div class="welcome-row">
+    <div><p class="eyebrow">YOUR FAMILY AT A GLANCE</p><h1>Welcome to your family hub</h1><p class="welcome-subtitle">A place to bring generations together and preserve the stories that make your family unique.</p></div>
+    <a class="primary-button" routerLink="/members">＋ Add family member</a>
+  </div>
+  <section class="heritage-banner">
+    <div class="banner-copy"><span class="banner-kicker">OUR FAMILY. OUR LEGACY.</span><h2>Every generation has a story worth keeping.</h2><p>Bring your family history, memories and connections together in one place.</p><a routerLink="/trees">Explore family trees <span>→</span></a></div>
+    <div class="banner-art" aria-hidden="true"><span class="orbit"></span><span class="tree-symbol">♧</span><span class="tree-stars">✧　✧　✧</span></div>
+  </section>
+  <section class="metrics-grid" aria-label="Family overview">
+    @for (metric of metrics; track metric.label) {
+      <article class="metric-card"><div class="metric-top"><span>{{ metric.label }}</span><span class="metric-icon">{{ metric.icon }}</span></div><strong>{{ metric.value }}</strong><small>{{ metric.note }}</small></article>
+    }
+  </section>
+  <div class="dashboard-columns">
+    <section class="content-card">
+      <div class="card-heading"><div><p class="eyebrow">KEEPING IN TOUCH</p><h2>Recent family activity</h2></div><a routerLink="/activity">View all →</a></div>
+      @for (activity of activities; track activity.person) {
+        <article class="activity-item"><span class="activity-avatar" [class.blue]="activity.tone === 'blue'" [class.gold]="activity.tone === 'gold'" [class.green]="activity.tone === 'green'">{{ activity.initials }}</span><div><p><b>{{ activity.person }}</b> {{ activity.action }} <b>{{ activity.target }}</b></p><small>{{ activity.time }}</small></div></article>
+      }
+    </section>
+    <section class="content-card">
+      <div class="card-heading"><div><p class="eyebrow">YOUR ATTENTION</p><h2>Things to review</h2></div><span class="task-count">5</span></div>
+      <div class="task-row"><span class="task-icon">✓</span><div><b>Change requests</b><small>3 updates are waiting for your approval</small></div><a routerLink="/approvals">→</a></div>
+      <div class="task-row"><span class="task-icon invite">✉</span><div><b>Access requests</b><small>2 people are requesting family access</small></div><a routerLink="/access">→</a></div>
+      <a class="secondary-button" routerLink="/approvals">Open approval centre</a>
+    </section>
+  </div>
+  <section class="quick-section"><div class="card-heading"><div><p class="eyebrow">GET STARTED</p><h2>Quick links</h2></div></div>
+    <div class="quick-grid">
+      <a routerLink="/family-hub"><span>✿</span><b>Family Hub</b><small>Manage your family space</small></a>
+      <a routerLink="/members"><span>♧</span><b>Family directory</b><small>Find and connect relatives</small></a>
+      <a routerLink="/trees"><span>⑂</span><b>Explore family trees</b><small>Discover your generations</small></a>
+      <a routerLink="/moderators"><span>♙</span><b>Manage moderators</b><small>Support your family hub</small></a>
+    </div>
+  </section>
+  <p class="demo-note">Illustrative preview data — connect your family workspace to see live information.</p>
+</section>
