@@ -1,0 +1,9 @@
+<section class="section-page">
+  <div class="breadcrumb"><a routerLink="/dashboard">Dashboard</a><span>›</span><span>{{ section.title }}</span></div>
+  <div class="section-heading"><div><p class="eyebrow">{{ section.eyebrow }}</p><h1>{{ section.title }}</h1><p class="description">{{ section.description }}</p></div><span class="section-emblem" aria-hidden="true">{{ section.icon }}</span></div>
+  <div class="section-content">
+    <article class="welcome-card"><span class="welcome-icon">{{ section.icon }}</span><div><p class="eyebrow">FAMILYCONNECT WORKSPACE</p><h2>{{ section.intro }}</h2><p>This screen is part of the application UI foundation. Its forms, data tables and actions will be implemented next and connected to the family database.</p></div></article>
+    <div class="detail-grid">@for(item of section.items;track item;let i=$index){<article class="detail-card"><span>0{{i+1}}</span><b>{{item}}</b><i>↗</i></article>}</div>
+    <div class="section-footer"><div><b>One family. One trusted space.</b><small>FamilyConnect keeps family information organized and access controlled.</small></div><a routerLink="/dashboard">Back to dashboard</a></div>
+  </div>
+</section>
