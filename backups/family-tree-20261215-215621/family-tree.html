@@ -1,0 +1,84 @@
+﻿<section class="tree-page">
+
+  @if (isLoading()) {
+    <div class="data-message" role="status">
+      Loading family tree...
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="data-error" role="alert">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @if (!isLoading() && !errorMessage()) {
+
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">FAMILY CONNECTIONS</p>
+        <h1>{{ familyName() }}'s Family Tree</h1>
+        <p class="page-description">
+          Explore every member and their relationship to you.
+        </p>
+      </div>
+    </div>
+
+    <section class="tree-panel">
+
+      <div class="tree-panel-heading">
+        <div>
+          <h2>Family Tree</h2>
+          <p>Every member and their relationship to Naveen.</p>
+        </div>
+
+        <span class="member-count">
+          {{ members().length }} Members
+        </span>
+      </div>
+
+      @if (currentMember()) {
+        <div class="tree-canvas">
+
+          <div class="tree-node-grid">
+
+            @for (member of members(); track member.id) {
+
+              <a
+                class="tree-member"
+                [class.current-member]="isCurrentUser(member)"
+                [routerLink]="['/members', member.id]"
+                [attr.aria-label]="member.name + ', ' + relationToCurrent(member)"
+              >
+
+                <span class="member-avatar">
+                  {{ member.initials }}
+                </span>
+
+                <span class="member-information">
+                  <strong>{{ member.name }}</strong>
+                  <small>{{ relationToCurrent(member) }}</small>
+                </span>
+
+                @if (isCurrentUser(member)) {
+                  <span class="me-badge">Me</span>
+                }
+
+                <span class="node-arrow" aria-hidden="true">
+                  →
+                </span>
+
+              </a>
+
+            }
+
+          </div>
+
+        </div>
+      }
+
+    </section>
+
+  }
+
+</section>

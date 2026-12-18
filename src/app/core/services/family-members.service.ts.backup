@@ -1,0 +1,66 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
+
+export interface FamilyMember {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  relation: string;
+  status: 'Active' | 'Pending';
+  gender: string;
+  dateOfBirth: string;
+  joinedAt: string;
+  address: string;
+  initials: string;
+  bio: string;
+  privacy: string;
+  parentIds: number[];
+  spouseIds: number[];
+  childrenIds: number[];
+}
+
+export interface FamilyActivity {
+  id: number;
+  memberId: number;
+  action: string;
+  time: string;
+}
+
+export interface FamilyData {
+  familyId: string;
+  familyName: string;
+  familyDescription: string;
+  currentUserId?: number;
+  statistics: {
+    generations: number;
+    familyBranches: number;
+  };
+  members: FamilyMember[];
+  recentActivity: FamilyActivity[];
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class FamilyMembersService {
+  private readonly http = inject(HttpClient);
+  private readonly dataUrl = '/mock-api/family-connect.json';
+
+  getFamilyData(): Observable<FamilyData> {
+    return this.http.get<FamilyData>(this.dataUrl);
+  }
+
+  getMembers(): Observable<FamilyMember[]> {
+    return this.getFamilyData().pipe(
+      map(data => data.members)
+    );
+  }
+
+  getMemberById(id: number): Observable<FamilyMember | undefined> {
+    return this.getMembers().pipe(
+      map(members => members.find(member => member.id === id))
+    );
+  }
+}
