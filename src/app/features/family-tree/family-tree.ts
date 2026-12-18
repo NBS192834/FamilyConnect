@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   FamilyData,
@@ -23,10 +23,20 @@ interface BranchConnection {
   relationshipLabel: string;
 }
 
+interface MarriageGroup {
+  relationshipId: string;
+  spouses: FamilyMember[];
+  children: FamilyMember[];
+  status: string;
+  marriageDate?: string;
+}
+
 interface BranchView {
   branch: FamilyBranch;
   members: BranchMember[];
   connections: BranchConnection[];
+  marriageGroups: MarriageGroup[];
+  standaloneMembers: FamilyMember[];
 }
 
 @Component({
@@ -200,10 +210,66 @@ export class FamilyTree implements OnInit {
           };
         });
 
+      // Group spouses and their children by the exact marriage record.
+      // A remarried person can appear in multiple groups using the same ID.
+      const marriageGroups: MarriageGroup[] = data.relationships
+        .filter(relationship =>
+          relationship.type === 'Marriage' &&
+          (relationship.memberIds?.length ?? 0) === 2 &&
+          relationship.memberIds!.some(id => branchMemberIds.has(id))
+        )
+        .map(relationship => {
+          const spouseIds = relationship.memberIds ?? [];
+
+          const spouses = spouseIds
+            .map(id => this.member(id))
+            .filter((person): person is FamilyMember =>
+              !!person && familyMemberIds.has(person.id)
+            );
+
+          const children = data.relationships
+            .filter(parentChild =>
+              parentChild.type === 'ParentChild' &&
+              parentChild.childId !== undefined &&
+              parentChild.parentIds?.length === 2 &&
+              spouseIds.every(id =>
+                parentChild.parentIds!.includes(id)
+              ) &&
+              branchMemberIds.has(parentChild.childId)
+            )
+            .map(parentChild => this.member(parentChild.childId!))
+            .filter((person): person is FamilyMember => !!person);
+
+          return {
+            relationshipId: relationship.relationshipId,
+            spouses,
+            children,
+            status: relationship.status ?? 'Active',
+            marriageDate: relationship.marriageDate
+          };
+        })
+        .filter(group => group.spouses.length === 2)
+        .sort((a, b) =>
+          (a.marriageDate ?? '').localeCompare(b.marriageDate ?? '')
+        );
+
+      const displayedMemberIds = new Set<number>();
+
+      marriageGroups.forEach(group => {
+        group.spouses.forEach(person => displayedMemberIds.add(person.id));
+        group.children.forEach(person => displayedMemberIds.add(person.id));
+      });
+
+      const standaloneMembers = branchMembers
+        .map(item => item.member)
+        .filter(person => !displayedMemberIds.has(person.id));
+
       return {
         branch,
         members: branchMembers,
-        connections
+        connections,
+        marriageGroups,
+        standaloneMembers
       };
     }).filter(view => view.members.length > 0);
 

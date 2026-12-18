@@ -1,4 +1,4 @@
-﻿<div class="family-tree-page">
+<div class="family-tree-page">
   <header class="tree-header">
     <div>
       <p class="eyebrow">YOUR FAMILY</p>
@@ -102,62 +102,138 @@
                 <span>{{ branchView.branch.name }}</span>
               </header>
 
-              @if (branchView.members.length) {
-                @for (generation of [1, 2, 3, 4, 5]; track generation) {
-                  @if (branchView.members.some(item => item.generation === generation)) {
-                    <div class="generation-group">
-                      <div class="generation-label">
-                        Generation {{ generation + 1 }}
+              @if (branchView.marriageGroups.length) {
+                <div class="marriage-groups">
+                  @for (group of branchView.marriageGroups; track group.relationshipId) {
+                    <section class="marriage-group">
+
+                      <div class="marriage-status"
+                           [class.marriage-divorced]="group.status === 'Divorced'"
+                           [class.marriage-widowed]="group.status === 'Widowed'">
+                        {{ group.status === 'Divorced'
+                            ? 'Previous marriage'
+                            : group.status === 'Widowed'
+                              ? 'Widowed marriage'
+                              : 'Marriage' }}
+                        @if (group.marriageDate) {
+                          <span> · {{ group.marriageDate }}</span>
+                        }
                       </div>
 
-                      <div class="generation-members">
-                        @for (item of branchView.members; track item.member.id) {
-                          @if (item.generation === generation) {
-                            <a
-                              class="member-node"
-                              [class.current-node]="isCurrentUser(item.member)"
-                              [class.deceased-node]="isDeceased(item.member)"
-                              [class.divorced-node]="isDivorced(item.member)"
-                              [style.--member-color]="item.color"
-                              [routerLink]="['/members', item.member.id]">
+                      <div class="spouse-row">
+                        @for (person of group.spouses; track person.id) {
+                          <a
+                            class="member-node spouse-node"
+                            [class.current-node]="isCurrentUser(person)"
+                            [class.deceased-node]="isDeceased(person)"
+                            [class.divorced-node]="isDivorced(person)"
+                            [style.--member-color]="branchView.branch.color"
+                            [routerLink]="['/members', person.id]">
 
-                              @if (isCurrentUser(item.member)) {
+                            @if (isCurrentUser(person)) {
+                              <span class="me-badge">ME</span>
+                            }
+
+                            <span class="avatar">{{ initials(person) }}</span>
+                            <span class="node-name">{{ person.name }}</span>
+                            <span class="node-relation">{{ relationToCurrent(person) }}</span>
+
+                            @if (memberAge(person) !== null) {
+                              <span class="node-age">
+                                {{ isDeceased(person) ? 'Age at death' : 'Age' }}:
+                                {{ memberAge(person) }}
+                              </span>
+                            }
+
+                            @if (isDeceased(person)) {
+                              <span class="status-label">
+                                Deceased · {{ person.deathDate }}
+                              </span>
+                            }
+
+                            @if (isDivorced(person)) {
+                              <span class="status-label">Former marriage</span>
+                            }
+                          </a>
+                        }
+                      </div>
+
+                      @if (group.children.length) {
+                        <div class="marriage-connector"
+                             [style.--children-span]="((group.children.length - 1) * 180) + 'px'">
+                          <span></span>
+                        </div>
+
+                        <div class="children-row">
+                          @for (child of group.children; track child.id) {
+                            <a
+                              class="member-node child-node"
+                              [class.current-node]="isCurrentUser(child)"
+                              [class.deceased-node]="isDeceased(child)"
+                              [class.divorced-node]="isDivorced(child)"
+                              [style.--member-color]="branchView.branch.color"
+                              [routerLink]="['/members', child.id]">
+
+                              @if (isCurrentUser(child)) {
                                 <span class="me-badge">ME</span>
                               }
 
-                              <span class="avatar">{{ initials(item.member) }}</span>
-                              <span class="node-name">{{ item.member.name }}</span>
-                              <span class="node-relation">
-                                {{ relationToCurrent(item.member) }}
-                              </span>
+                              <span class="avatar">{{ initials(child) }}</span>
+                              <span class="node-name">{{ child.name }}</span>
+                              <span class="node-relation">{{ relationToCurrent(child) }}</span>
 
-                              @if (memberAge(item.member) !== null) {
+                              @if (memberAge(child) !== null) {
                                 <span class="node-age">
-                                  {{ isDeceased(item.member) ? 'Age at death' : 'Age' }}:
-                                  {{ memberAge(item.member) }}
+                                  {{ isDeceased(child) ? 'Age at death' : 'Age' }}:
+                                  {{ memberAge(child) }}
                                 </span>
                               }
 
-                              @if (isDeceased(item.member)) {
+                              @if (isDeceased(child)) {
                                 <span class="status-label">
-                                  Deceased · {{ item.member.deathDate }}
+                                  Deceased · {{ child.deathDate }}
                                 </span>
-                              }
-
-                              @if (isDivorced(item.member)) {
-                                <span class="status-label">Former marriage</span>
                               }
                             </a>
                           }
-                        }
-                      </div>
-                    </div>
+                        </div>
+                      }
+                    </section>
                   }
-                }
-              } @else {
-                <p class="empty-branch">No additional descendants in this branch.</p>
+                </div>
               }
 
+              @if (branchView.standaloneMembers.length) {
+                <div class="standalone-members">
+                  @for (person of branchView.standaloneMembers; track person.id) {
+                    <a
+                      class="member-node"
+                      [class.current-node]="isCurrentUser(person)"
+                      [class.deceased-node]="isDeceased(person)"
+                      [class.divorced-node]="isDivorced(person)"
+                      [style.--member-color]="branchView.branch.color"
+                      [routerLink]="['/members', person.id]">
+
+                      @if (isCurrentUser(person)) {
+                        <span class="me-badge">ME</span>
+                      }
+
+                      <span class="avatar">{{ initials(person) }}</span>
+                      <span class="node-name">{{ person.name }}</span>
+                      <span class="node-relation">{{ relationToCurrent(person) }}</span>
+
+                      @if (memberAge(person) !== null) {
+                        <span class="node-age">
+                          {{ isDeceased(person) ? 'Age at death' : 'Age' }}:
+                          {{ memberAge(person) }}
+                        </span>
+                      }
+                    </a>
+                  }
+                </div>
+              } @else if (!branchView.marriageGroups.length) {
+                <p class="empty-branch">No additional descendants in this branch.</p>
+              }
               @if (branchView.connections.length) {
                 <div class="relationship-list">
                   <p class="relationship-heading">Direct parent-child relationships</p>
