@@ -11,23 +11,19 @@
     <div>
       <p class="eyebrow">FAMILY DIRECTORY</p>
       <h1>Family Members</h1>
-      <p class="page-description">
-        View and manage the people connected to your family.
-      </p>
+      <p class="page-description">View and manage the people connected to your family.</p>
     </div>
 
-    <button
-      class="primary-button"
-      type="button"
-      (click)="showAddForm = !showAddForm"
-    >
-      <img class="button-icon" src="/icons/add.svg" alt="" aria-hidden="true"/> Add Member
+    <button class="primary-button" type="button" (click)="showAddForm = !showAddForm">
+      <img class="button-icon" src="/icons/add.svg" alt="" aria-hidden="true" /> Add Member
     </button>
   </div>
 
   <section class="summary-grid" aria-label="Member statistics">
     <article class="summary-card">
-      <span class="summary-icon"><img src="/icons/member-total.svg" alt="" aria-hidden="true"></span>
+      <span class="summary-icon"
+        ><img src="/icons/member-total.svg" alt="" aria-hidden="true"
+      /></span>
       <div>
         <span>Total Members</span>
         <strong>{{ members().length }}</strong>
@@ -35,7 +31,9 @@
     </article>
 
     <article class="summary-card">
-      <span class="summary-icon active-icon"><img src="/icons/member-active.svg" alt="" aria-hidden="true"></span>
+      <span class="summary-icon active-icon"
+        ><img src="/icons/member-active.svg" alt="" aria-hidden="true"
+      /></span>
       <div>
         <span>Active Members</span>
         <strong>{{ activeCount }}</strong>
@@ -43,7 +41,9 @@
     </article>
 
     <article class="summary-card">
-      <span class="summary-icon pending-icon"><img src="/icons/member-pending.svg" alt="" aria-hidden="true"></span>
+      <span class="summary-icon pending-icon"
+        ><img src="/icons/member-pending.svg" alt="" aria-hidden="true"
+      /></span>
       <div>
         <span>Pending Members</span>
         <strong>{{ pendingCount }}</strong>
@@ -58,7 +58,9 @@
           <h2>Add a Family Member</h2>
           <p>Enter the basic details of the person you want to add.</p>
         </div>
-        <button class="close-button" type="button" (click)="cancelAdd()" aria-label="Close form"><img class="close-icon" src="/icons/close.svg" alt="" aria-hidden="true"/></button>
+        <button class="close-button" type="button" (click)="cancelAdd()" aria-label="Close form">
+          <img class="close-icon" src="/icons/close.svg" alt="" aria-hidden="true" />
+        </button>
       </div>
 
       <form class="member-form" (ngSubmit)="addMember()">
@@ -86,11 +88,7 @@
 
         <label>
           Relationship
-          <select
-            name="memberRelation"
-            [(ngModel)]="newMemberRelation"
-            required
-          >
+          <select name="memberRelation" [(ngModel)]="newMemberRelation" required>
             @for (relation of relations; track relation) {
               @if (relation !== 'All') {
                 <option [value]="relation">{{ relation }}</option>
@@ -100,12 +98,8 @@
         </label>
 
         <div class="form-actions">
-          <button class="secondary-button" type="button" (click)="cancelAdd()">
-            Cancel
-          </button>
-          <button class="primary-button" type="submit">
-            Add Member
-          </button>
+          <button class="secondary-button" type="button" (click)="cancelAdd()">Cancel</button>
+          <button class="primary-button" type="submit">Add Member</button>
         </div>
       </form>
       <p class="form-note">
@@ -124,7 +118,7 @@
 
     <div class="filters">
       <label class="search-box">
-        <img class="search-icon" src="/icons/search.svg" alt="" aria-hidden="true"/>
+        <img class="search-icon" src="/icons/search.svg" alt="" aria-hidden="true" />
         <input
           type="search"
           name="memberSearch"
@@ -165,7 +159,9 @@
               <td>
                 <div class="member-identity">
                   <span class="member-avatar">{{ member.initials }}</span>
-                  <a class="member-name-link" [routerLink]="['/members', member.id]">{{ member.name }}</a>
+                  <a class="member-name-link" [routerLink]="['/members', member.id]">{{
+                    member.name
+                  }}</a>
                 </div>
               </td>
               <td>{{ member.relation }}</td>
@@ -183,7 +179,7 @@
           } @empty {
             <tr>
               <td colspan="4" class="empty-state">
-                <img class="empty-icon" src="/icons/search.svg" alt="" aria-hidden="true"/>
+                <img class="empty-icon" src="/icons/search.svg" alt="" aria-hidden="true" />
                 <strong>No family members found</strong>
                 <small>Try changing your search or relationship filter.</small>
               </td>
@@ -194,6 +190,3 @@
     </div>
   </section>
 </section>
-
-
-

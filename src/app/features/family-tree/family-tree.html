@@ -3,9 +3,7 @@
     <div>
       <p class="eyebrow">YOUR FAMILY</p>
       <h1>{{ selectedFamily()?.familyName || 'Family Tree' }}</h1>
-      <p class="subtitle">
-        Explore family branches, relationships and member profiles.
-      </p>
+      <p class="subtitle">Explore family branches, relationships and member profiles.</p>
     </div>
 
     <div class="tree-controls">
@@ -13,7 +11,8 @@
       <select
         id="familySelector"
         [value]="selectedFamilyId()"
-        (change)="selectFamily($any($event.target).value)">
+        (change)="selectFamily($any($event.target).value)"
+      >
         @for (family of families(); track family.familyId) {
           <option [value]="family.familyId">
             {{ family.familyName }}
@@ -33,12 +32,8 @@
     <div class="tree-state error">{{ errorMessage() }}</div>
   } @else if (selectedFamily()) {
     <div class="tree-legend">
-      <span class="legend-item">
-        <span class="legend-current"></span> Current user
-      </span>
-      <span class="legend-item">
-        <span class="legend-deceased"></span> Deceased
-      </span>
+      <span class="legend-item"> <span class="legend-current"></span> Current user </span>
+      <span class="legend-item"> <span class="legend-deceased"></span> Deceased </span>
       <span class="legend-item">
         <span class="legend-divorced"></span> Divorced / former spouse
       </span>
@@ -64,7 +59,8 @@
                 [class.current-node]="isCurrentUser(person)"
                 [class.deceased-node]="isDeceased(person)"
                 [class.divorced-node]="isDivorced(person)"
-                [routerLink]="['/members', person.id]">
+                [routerLink]="['/members', person.id]"
+              >
                 @if (isCurrentUser(person)) {
                   <span class="me-badge">ME</span>
                 }
@@ -93,10 +89,7 @@
 
         <div class="branches-layout">
           @for (branchView of branches(); track branchView.branch.branchId) {
-            <section
-              class="family-branch"
-              [style.--branch-color]="branchView.branch.color">
-
+            <section class="family-branch" [style.--branch-color]="branchView.branch.color">
               <header class="branch-heading">
                 <span class="branch-heading-dot"></span>
                 <span>{{ branchView.branch.name }}</span>
@@ -106,15 +99,18 @@
                 <div class="marriage-groups">
                   @for (group of branchView.marriageGroups; track group.relationshipId) {
                     <section class="marriage-group">
-
-                      <div class="marriage-status"
-                           [class.marriage-divorced]="group.status === 'Divorced'"
-                           [class.marriage-widowed]="group.status === 'Widowed'">
-                        {{ group.status === 'Divorced'
+                      <div
+                        class="marriage-status"
+                        [class.marriage-divorced]="group.status === 'Divorced'"
+                        [class.marriage-widowed]="group.status === 'Widowed'"
+                      >
+                        {{
+                          group.status === 'Divorced'
                             ? 'Previous marriage'
                             : group.status === 'Widowed'
                               ? 'Widowed marriage'
-                              : 'Marriage' }}
+                              : 'Marriage'
+                        }}
                         @if (group.marriageDate) {
                           <span> · {{ group.marriageDate }}</span>
                         }
@@ -128,8 +124,8 @@
                             [class.deceased-node]="isDeceased(person)"
                             [class.divorced-node]="isDivorced(person)"
                             [style.--member-color]="branchView.branch.color"
-                            [routerLink]="['/members', person.id]">
-
+                            [routerLink]="['/members', person.id]"
+                          >
                             @if (isCurrentUser(person)) {
                               <span class="me-badge">ME</span>
                             }
@@ -146,9 +142,7 @@
                             }
 
                             @if (isDeceased(person)) {
-                              <span class="status-label">
-                                Deceased · {{ person.deathDate }}
-                              </span>
+                              <span class="status-label"> Deceased · {{ person.deathDate }} </span>
                             }
 
                             @if (isDivorced(person)) {
@@ -159,8 +153,10 @@
                       </div>
 
                       @if (group.children.length) {
-                        <div class="marriage-connector"
-                             [style.--children-span]="((group.children.length - 1) * 180) + 'px'">
+                        <div
+                          class="marriage-connector"
+                          [style.--children-span]="(group.children.length - 1) * 180 + 'px'"
+                        >
                           <span></span>
                         </div>
 
@@ -172,8 +168,8 @@
                               [class.deceased-node]="isDeceased(child)"
                               [class.divorced-node]="isDivorced(child)"
                               [style.--member-color]="branchView.branch.color"
-                              [routerLink]="['/members', child.id]">
-
+                              [routerLink]="['/members', child.id]"
+                            >
                               @if (isCurrentUser(child)) {
                                 <span class="me-badge">ME</span>
                               }
@@ -190,9 +186,7 @@
                               }
 
                               @if (isDeceased(child)) {
-                                <span class="status-label">
-                                  Deceased · {{ child.deathDate }}
-                                </span>
+                                <span class="status-label"> Deceased · {{ child.deathDate }} </span>
                               }
                             </a>
                           }
@@ -212,8 +206,8 @@
                       [class.deceased-node]="isDeceased(person)"
                       [class.divorced-node]="isDivorced(person)"
                       [style.--member-color]="branchView.branch.color"
-                      [routerLink]="['/members', person.id]">
-
+                      [routerLink]="['/members', person.id]"
+                    >
                       @if (isCurrentUser(person)) {
                         <span class="me-badge">ME</span>
                       }
@@ -241,14 +235,16 @@
                     <div class="relationship-link">
                       <span
                         class="relationship-color"
-                        [style.background]="connection.parentColor"></span>
+                        [style.background]="connection.parentColor"
+                      ></span>
                       <span class="relationship-parent">
                         {{ connection.parentNames.join(' + ') }}
                       </span>
                       <span class="relationship-arrow">→</span>
                       <span
                         class="relationship-color"
-                        [style.background]="connection.childColor"></span>
+                        [style.background]="connection.childColor"
+                      ></span>
                       <span class="relationship-child">
                         {{ connection.childName }}
                       </span>

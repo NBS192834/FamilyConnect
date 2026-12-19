@@ -1,10 +1,7 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import {
-  FamilyMember,
-  FamilyMembersService
-} from '../../core/services/family-members.service';
+import { FamilyMember, FamilyMembersService } from '../../core/services/family-members.service';
 import { catchError, map, of, switchMap } from 'rxjs';
 
 interface MemberDetailsState {
@@ -34,76 +31,74 @@ export class MemberDetails implements OnInit {
   protected readonly errorMessage = signal('');
 
   ngOnInit(): void {
-    this.route.paramMap.pipe(
-      switchMap(params => {
-        const memberId = Number(params.get('id'));
+    this.route.paramMap
+      .pipe(
+        switchMap((params) => {
+          const memberId = Number(params.get('id'));
 
-        this.isLoading.set(true);
-        this.errorMessage.set('');
+          this.isLoading.set(true);
+          this.errorMessage.set('');
 
-        // Clear the previous member while loading the next one.
-        this.member.set(null);
-        this.parents.set([]);
-        this.spouses.set([]);
-        this.children.set([]);
+          // Clear the previous member while loading the next one.
+          this.member.set(null);
+          this.parents.set([]);
+          this.spouses.set([]);
+          this.children.set([]);
 
-        if (!Number.isInteger(memberId) || memberId <= 0) {
-          return of<MemberDetailsState>({
-            member: null,
-            parents: [],
-            spouses: [],
-            children: [],
-            errorMessage: 'Invalid family member ID.'
-          });
-        }
+          if (!Number.isInteger(memberId) || memberId <= 0) {
+            return of<MemberDetailsState>({
+              member: null,
+              parents: [],
+              spouses: [],
+              children: [],
+              errorMessage: 'Invalid family member ID.',
+            });
+          }
 
-        return this.familyService.getFamilyData().pipe(
-          map(data => {
-            const selectedMember = data.members.find(
-              item => item.id === memberId
-            );
+          return this.familyService.getFamilyData().pipe(
+            map((data) => {
+              const selectedMember = data.members.find((item) => item.id === memberId);
 
-            if (!selectedMember) {
+              if (!selectedMember) {
+                return {
+                  member: null,
+                  parents: [],
+                  spouses: [],
+                  children: [],
+                  errorMessage: 'Family member not found.',
+                };
+              }
+
               return {
+                member: selectedMember,
+                parents: data.members.filter((item) => selectedMember.parentIds.includes(item.id)),
+                spouses: data.members.filter((item) => selectedMember.spouseIds.includes(item.id)),
+                children: data.members.filter((item) =>
+                  selectedMember.childrenIds.includes(item.id),
+                ),
+                errorMessage: '',
+              };
+            }),
+            catchError(() =>
+              of<MemberDetailsState>({
                 member: null,
                 parents: [],
                 spouses: [],
                 children: [],
-                errorMessage: 'Family member not found.'
-              };
-            }
-
-            return {
-              member: selectedMember,
-              parents: data.members.filter(item =>
-                selectedMember.parentIds.includes(item.id)
-              ),
-              spouses: data.members.filter(item =>
-                selectedMember.spouseIds.includes(item.id)
-              ),
-              children: data.members.filter(item =>
-                selectedMember.childrenIds.includes(item.id)
-              ),
-              errorMessage: ''
-            };
-          }),
-          catchError(() => of<MemberDetailsState>({
-            member: null,
-            parents: [],
-            spouses: [],
-            children: [],
-            errorMessage: 'Unable to load family member details.'
-          }))
-        );
-      }),
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe(state => {
-      this.member.set(state.member);
-      this.parents.set(state.parents);
-      this.spouses.set(state.spouses);
-      this.children.set(state.children);
-      this.errorMessage.set(state.errorMessage);
-      this.isLoading.set(false);
-    });
+                errorMessage: 'Unable to load family member details.',
+              }),
+            ),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((state) => {
+        this.member.set(state.member);
+        this.parents.set(state.parents);
+        this.spouses.set(state.spouses);
+        this.children.set(state.children);
+        this.errorMessage.set(state.errorMessage);
+        this.isLoading.set(false);
+      });
   }
 }

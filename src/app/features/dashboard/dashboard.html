@@ -24,12 +24,7 @@
     @for (stat of statistics; track stat.label) {
       <article class="stat-card">
         <div class="stat-top">
-          <img
-            class="stat-icon"
-            [src]="'/icons/' + stat.icon + '.svg'"
-            alt=""
-            aria-hidden="true"
-          />
+          <img class="stat-icon" [src]="'/icons/' + stat.icon + '.svg'" alt="" aria-hidden="true" />
 
           <span class="stat-label">{{ stat.label }}</span>
         </div>
@@ -191,4 +186,3 @@
     <span>Preserving connections across generations.</span>
   </footer>
 </section>
-

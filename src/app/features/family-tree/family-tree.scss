@@ -1,83 +1,497 @@
-:host{display:block;width:100%}
-.family-tree-page{padding:28px;color:#1f2937}
-.tree-header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:24px}
-.tree-header h1{margin:4px 0 8px;color:#172554;font-size:clamp(25px,3vw,34px);font-weight:750;letter-spacing:-.8px}
-.eyebrow{margin:0;color:#64748b;font-size:11px;font-weight:750;letter-spacing:1.5px}
-.subtitle{margin:0;color:#64748b;font-size:14px}
-.tree-controls{display:grid;min-width:230px;gap:7px}
-.tree-controls label{color:#64748b;font-size:12px;font-weight:700}
-.tree-controls select{width:100%;min-height:42px;padding:8px 34px 8px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#1e293b;font:inherit}
-.member-count{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.member-count strong{color:#1d4ed8;font-size:19px}
-.member-count span{color:#64748b;font-size:11px}
-.tree-legend,.branch-legend{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-bottom:12px;color:#64748b;font-size:12px}
-.legend-item,.branch-legend-item{display:inline-flex;align-items:center;gap:7px}
-.legend-current,.legend-deceased,.legend-divorced,.branch-color,.branch-heading-dot,.relationship-color{display:inline-block;width:10px;height:10px;flex:0 0 10px;border-radius:50%}
-.legend-current{background:#2563eb}
-.legend-deceased{background:#94a3b8}
-.legend-divorced{background:#c08457}
-.tree-scroll{width:100%;overflow-x:auto;padding:12px 4px 30px}
-.tree-canvas{width:100%;min-width:960px;max-width:1240px;margin:0 auto;text-align:center}
-.root-generation{display:flex;flex-direction:column;align-items:center;gap:14px}
-.generation-label{color:#64748b;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
-.root-members{display:flex;align-items:flex-start;justify-content:center;flex-wrap:wrap;gap:18px}
-.member-node{position:relative;box-sizing:border-box;display:flex;width:166px;min-height:130px;flex:0 0 166px;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 10px;border:2px solid var(--member-color,#cbd5e1);border-radius:15px;background:#fff;box-shadow:0 3px 12px rgb(15 23 42 / 5%);color:#1e293b;text-decoration:none;transition:transform 160ms ease,box-shadow 160ms ease}
-.member-node:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgb(15 23 42 / 10%)}
-.avatar{display:grid;width:42px;height:42px;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--member-color,#94a3b8) 14%,white);color:var(--member-color,#475569);font-size:14px;font-weight:800}
-.node-name{max-width:100%;overflow-wrap:anywhere;color:#1e293b;font-size:13px;font-weight:750}
-.node-relation{padding:4px 9px;border-radius:20px;background:#f1f5f9;color:#475569;font-size:10px;font-weight:700}
-.node-age,.status-label{color:#64748b;font-size:10px}
-.root-node{--member-color:#8064a2}
-.root-down-connector{display:flex;height:38px;justify-content:center}
-.root-down-connector span{width:2px;height:100%;background:#8064a2}
-.branches-layout{position:relative;display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:16px;padding-top:36px}
-.branches-layout:before{position:absolute;top:0;right:calc(16.6667% + 8px);left:calc(16.6667% + 8px);height:2px;background:#8064a2;content:''}
-.family-branch{position:relative;box-sizing:border-box;display:flex;width:100%;min-width:0;flex-direction:column;align-items:center;gap:16px;padding:16px 12px;border:2px solid var(--branch-color,#cbd5e1);border-radius:16px;background:color-mix(in srgb,var(--branch-color,#cbd5e1) 4%,white)}
-.family-branch:before{position:absolute;top:-38px;left:50%;height:36px;border-left:2px solid var(--branch-color,#94a3b8);content:''}
-.branch-heading{display:flex;align-items:center;gap:8px;color:var(--branch-color);font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
-.branch-heading-dot{background:var(--branch-color)}
-.current-node{border:3px solid #2563eb!important;background:#eff6ff;box-shadow:0 4px 16px rgb(37 99 235 / 12%)}
-.current-node .avatar{background:#2563eb;color:#fff}
-.current-node .node-relation{background:#dbeafe;color:#1d4ed8}
-.me-badge{position:absolute;top:-9px;right:10px;padding:4px 8px;border-radius:20px;background:#2563eb;color:#fff;font-size:9px;font-weight:800}
-.deceased-node{border-color:#94a3b8!important;background:#e5e7eb;opacity:.62;filter:grayscale(1)}
-.divorced-node{border-style:dashed;opacity:.65;filter:saturate(.55)}
-.relationship-list{display:flex;width:100%;flex-direction:column;gap:8px;padding-top:12px;border-top:1px dashed #cbd5e1;text-align:left}
-.relationship-heading{margin:0 0 3px;color:#64748b;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
-.relationship-link{display:flex;align-items:center;flex-wrap:wrap;gap:7px;color:#475569;font-size:11px}
-.relationship-parent,.relationship-child{font-weight:700}
-.relationship-arrow{color:#64748b;font-weight:800}
-.empty-branch{color:#94a3b8;font-size:12px}
-.tree-state{display:flex;min-height:220px;align-items:center;justify-content:center;color:#64748b}
-.tree-state.error{padding:20px;border:1px solid #fecaca;border-radius:12px;background:#fef2f2;color:#b91c1c}
-.marriage-groups{display:flex;width:100%;flex-direction:column;align-items:stretch;gap:20px}
-.marriage-group{box-sizing:border-box;display:flex;width:100%;flex-direction:column;align-items:center;gap:12px;padding:16px 8px;border-top:1px dashed color-mix(in srgb,var(--branch-color) 45%,white)}
-.marriage-status{align-self:flex-start;color:var(--branch-color);font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
-.marriage-status span{color:#64748b;font-weight:500}
-.marriage-divorced{color:#a66b43}
-.marriage-widowed{color:#64748b}
-.spouse-row,.children-row{display:flex;width:100%;align-items:flex-start;justify-content:center;flex-wrap:wrap;gap:14px}
-.spouse-node,.child-node{box-sizing:border-box;width:166px;max-width:100%;flex:0 1 166px}
-.marriage-connector{position:relative;width:100%;height:26px;min-height:26px}
-.marriage-connector span{position:absolute;top:0;left:50%;width:2px;height:26px;background:var(--branch-color)}
-.marriage-connector:before{position:absolute;bottom:0;left:50%;width:var(--children-span,0px);height:2px;transform:translateX(-50%);background:var(--branch-color);content:''}
-.children-row{position:relative;padding-top:26px}
-.child-node{position:relative}
-.child-node:before{position:absolute;top:-26px;left:50%;height:26px;border-left:2px solid var(--branch-color);content:''}
-.standalone-members{display:flex;width:100%;justify-content:center;flex-wrap:wrap;gap:14px}
-@media(max-width:700px){
-.family-tree-page{padding:18px 12px}
-.tree-header{flex-direction:column}
-.tree-controls{width:100%}
-.tree-canvas{min-width:0;width:100%}
-.branches-layout{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:0}
-.branches-layout:before,.family-branch:before{display:none}
-.family-branch{width:100%}
-.marriage-group{padding:14px 4px}
-.spouse-row,.children-row{gap:10px}
-.spouse-node,.child-node{width:145px;flex-basis:145px}
-.marriage-connector,.marriage-connector span{height:20px;min-height:20px}
-.marriage-connector:before{height:2px}
-.children-row{padding-top:20px}
-.child-node:before{top:-20px;height:20px}
+:host {
+  display: block;
+  width: 100%;
+}
+.family-tree-page {
+  padding: 28px;
+  color: #1f2937;
+}
+.tree-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.tree-header h1 {
+  margin: 4px 0 8px;
+  color: #172554;
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 750;
+  letter-spacing: -0.8px;
+}
+.eyebrow {
+  margin: 0;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+}
+.subtitle {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+.tree-controls {
+  display: grid;
+  min-width: 230px;
+  gap: 7px;
+}
+.tree-controls label {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+.tree-controls select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 34px 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #1e293b;
+  font: inherit;
+}
+.member-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.member-count strong {
+  color: #1d4ed8;
+  font-size: 19px;
+}
+.member-count span {
+  color: #64748b;
+  font-size: 11px;
+}
+.tree-legend,
+.branch-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-bottom: 12px;
+  color: #64748b;
+  font-size: 12px;
+}
+.legend-item,
+.branch-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.legend-current,
+.legend-deceased,
+.legend-divorced,
+.branch-color,
+.branch-heading-dot,
+.relationship-color {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border-radius: 50%;
+}
+.legend-current {
+  background: #2563eb;
+}
+.legend-deceased {
+  background: #94a3b8;
+}
+.legend-divorced {
+  background: #c08457;
+}
+.tree-scroll {
+  width: 100%;
+  overflow-x: auto;
+  padding: 12px 4px 30px;
+}
+.tree-canvas {
+  width: 100%;
+  min-width: 960px;
+  max-width: 1240px;
+  margin: 0 auto;
+  text-align: center;
+}
+.root-generation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.generation-label {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.root-members {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.member-node {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  width: 166px;
+  min-height: 130px;
+  flex: 0 0 166px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 10px;
+  border: 2px solid var(--member-color, #cbd5e1);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(15 23 42 / 5%);
+  color: #1e293b;
+  text-decoration: none;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.member-node:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgb(15 23 42 / 10%);
+}
+.avatar {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--member-color, #94a3b8) 14%, white);
+  color: var(--member-color, #475569);
+  font-size: 14px;
+  font-weight: 800;
+}
+.node-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 750;
+}
+.node-relation {
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 10px;
+  font-weight: 700;
+}
+.node-age,
+.status-label {
+  color: #64748b;
+  font-size: 10px;
+}
+.root-node {
+  --member-color: #8064a2;
+}
+.root-down-connector {
+  display: flex;
+  height: 38px;
+  justify-content: center;
+}
+.root-down-connector span {
+  width: 2px;
+  height: 100%;
+  background: #8064a2;
+}
+.branches-layout {
+  position: relative;
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 16px;
+  padding-top: 36px;
+}
+.branches-layout:before {
+  position: absolute;
+  top: 0;
+  right: calc(16.6667% + 8px);
+  left: calc(16.6667% + 8px);
+  height: 2px;
+  background: #8064a2;
+  content: '';
+}
+.family-branch {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 12px;
+  border: 2px solid var(--branch-color, #cbd5e1);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--branch-color, #cbd5e1) 4%, white);
+}
+.family-branch:before {
+  position: absolute;
+  top: -38px;
+  left: 50%;
+  height: 36px;
+  border-left: 2px solid var(--branch-color, #94a3b8);
+  content: '';
+}
+.branch-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--branch-color);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.branch-heading-dot {
+  background: var(--branch-color);
+}
+.current-node {
+  border: 3px solid #2563eb !important;
+  background: #eff6ff;
+  box-shadow: 0 4px 16px rgb(37 99 235 / 12%);
+}
+.current-node .avatar {
+  background: #2563eb;
+  color: #fff;
+}
+.current-node .node-relation {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.me-badge {
+  position: absolute;
+  top: -9px;
+  right: 10px;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+}
+.deceased-node {
+  border-color: #94a3b8 !important;
+  background: #e5e7eb;
+  opacity: 0.62;
+  filter: grayscale(1);
+}
+.divorced-node {
+  border-style: dashed;
+  opacity: 0.65;
+  filter: saturate(0.55);
+}
+.relationship-list {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed #cbd5e1;
+  text-align: left;
+}
+.relationship-heading {
+  margin: 0 0 3px;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.relationship-link {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  color: #475569;
+  font-size: 11px;
+}
+.relationship-parent,
+.relationship-child {
+  font-weight: 700;
+}
+.relationship-arrow {
+  color: #64748b;
+  font-weight: 800;
+}
+.empty-branch {
+  color: #94a3b8;
+  font-size: 12px;
+}
+.tree-state {
+  display: flex;
+  min-height: 220px;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+}
+.tree-state.error {
+  padding: 20px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+.marriage-groups {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+}
+.marriage-group {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 8px;
+  border-top: 1px dashed color-mix(in srgb, var(--branch-color) 45%, white);
+}
+.marriage-status {
+  align-self: flex-start;
+  color: var(--branch-color);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.marriage-status span {
+  color: #64748b;
+  font-weight: 500;
+}
+.marriage-divorced {
+  color: #a66b43;
+}
+.marriage-widowed {
+  color: #64748b;
+}
+.spouse-row,
+.children-row {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.spouse-node,
+.child-node {
+  box-sizing: border-box;
+  width: 166px;
+  max-width: 100%;
+  flex: 0 1 166px;
+}
+.marriage-connector {
+  position: relative;
+  width: 100%;
+  height: 26px;
+  min-height: 26px;
+}
+.marriage-connector span {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 26px;
+  background: var(--branch-color);
+}
+.marriage-connector:before {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: var(--children-span, 0px);
+  height: 2px;
+  transform: translateX(-50%);
+  background: var(--branch-color);
+  content: '';
+}
+.children-row {
+  position: relative;
+  padding-top: 26px;
+}
+.child-node {
+  position: relative;
+}
+.child-node:before {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  height: 26px;
+  border-left: 2px solid var(--branch-color);
+  content: '';
+}
+.standalone-members {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+@media (max-width: 700px) {
+  .family-tree-page {
+    padding: 18px 12px;
+  }
+  .tree-header {
+    flex-direction: column;
+  }
+  .tree-controls {
+    width: 100%;
+  }
+  .tree-canvas {
+    min-width: 0;
+    width: 100%;
+  }
+  .branches-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding-top: 0;
+  }
+  .branches-layout:before,
+  .family-branch:before {
+    display: none;
+  }
+  .family-branch {
+    width: 100%;
+  }
+  .marriage-group {
+    padding: 14px 4px;
+  }
+  .spouse-row,
+  .children-row {
+    gap: 10px;
+  }
+  .spouse-node,
+  .child-node {
+    width: 145px;
+    flex-basis: 145px;
+  }
+  .marriage-connector,
+  .marriage-connector span {
+    height: 20px;
+    min-height: 20px;
+  }
+  .marriage-connector:before {
+    height: 2px;
+  }
+  .children-row {
+    padding-top: 20px;
+  }
+  .child-node:before {
+    top: -20px;
+    height: 20px;
+  }
 }
