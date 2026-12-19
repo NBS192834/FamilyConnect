@@ -6,6 +6,7 @@ import {
   FamilyMember,
   FamilyTree as FamilyTreeModel,
   FamilyBranch,
+  FamilyMembership,
   FamilyRelationship,
   FamilyMembersService,
 } from '../../core/services/family-members.service';
@@ -41,6 +42,23 @@ interface BranchView {
 export class FamilyTree implements OnInit {
   private readonly familyService = inject(FamilyMembersService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly membersById = new Map<number, FamilyMember>();
+  private readonly marriagesByMember = new Map<number, FamilyRelationship[]>();
+  private readonly parentChildRelationshipsByChild = new Map<number, FamilyRelationship>();
+  private readonly parentChildRelationshipsByParent = new Map<number, FamilyRelationship[]>();
+  private relationLabelCache = new WeakMap<FamilyMember, string>();
+  private parentChildRelationships: FamilyRelationship[] = [];
+  private marriageRelationships: FamilyRelationship[] = [];
+  private currentChildren: FamilyMember[] = [];
+  private currentSiblings: FamilyMember[] = [];
+  private currentSpouses: FamilyMember[] = [];
+  private currentParentIds = new Set<number>();
+  private currentChildIds = new Set<number>();
+  private currentSiblingIds = new Set<number>();
+  private currentGrandparentIds = new Set<number>();
+  private currentGrandchildIds = new Set<number>();
+  private parentSiblingIds = new Set<number>();
+  private parentSiblingCandidates: FamilyMember[] = [];
 
   protected readonly currentUserId = signal<number | null>(null);
   protected readonly members = signal<FamilyMember[]>([]);
@@ -65,9 +83,12 @@ export class FamilyTree implements OnInit {
           this.members.set(data.members);
           this.currentUserId.set(data.currentUserId);
 
+          this.indexFamilyData(data);
+
           const current = data.members.find((member) => member.id === data.currentUserId);
 
           this.currentMember.set(current ?? null);
+          this.setCurrentRelationshipContext(current, data.members);
 
           const accessible = this.familyService.getAccessibleFamiliesFromData(
             data,
@@ -91,6 +112,105 @@ export class FamilyTree implements OnInit {
       });
   }
 
+  private indexFamilyData(data: FamilyData): void {
+    this.membersById.clear();
+    this.marriagesByMember.clear();
+    this.parentChildRelationshipsByChild.clear();
+    this.parentChildRelationshipsByParent.clear();
+    this.parentChildRelationships = [];
+    this.marriageRelationships = [];
+    this.relationLabelCache = new WeakMap<FamilyMember, string>();
+
+    for (const member of data.members) {
+      if (!this.membersById.has(member.id)) {
+        this.membersById.set(member.id, member);
+      }
+    }
+
+    for (const relationship of data.relationships) {
+      if (relationship.type === 'Marriage') {
+        this.marriageRelationships.push(relationship);
+
+        for (const memberId of new Set(relationship.memberIds ?? [])) {
+          const marriages = this.marriagesByMember.get(memberId);
+
+          if (marriages) {
+            marriages.push(relationship);
+          } else {
+            this.marriagesByMember.set(memberId, [relationship]);
+          }
+        }
+
+        continue;
+      }
+
+      this.parentChildRelationships.push(relationship);
+
+      if (relationship.childId !== undefined) {
+        if (!this.parentChildRelationshipsByChild.has(relationship.childId)) {
+          this.parentChildRelationshipsByChild.set(relationship.childId, relationship);
+        }
+
+        for (const parentId of new Set(relationship.parentIds ?? [])) {
+          const parentRelationships = this.parentChildRelationshipsByParent.get(parentId);
+
+          if (parentRelationships) {
+            parentRelationships.push(relationship);
+          } else {
+            this.parentChildRelationshipsByParent.set(parentId, [relationship]);
+          }
+        }
+      }
+    }
+  }
+
+  private setCurrentRelationshipContext(
+    current: FamilyMember | undefined,
+    members: FamilyMember[],
+  ): void {
+    const currentParents = (current?.parentIds ?? [])
+      .map((id) => this.member(id))
+      .filter((member): member is FamilyMember => !!member);
+    this.currentChildren = (current?.childrenIds ?? [])
+      .map((id) => this.member(id))
+      .filter((member): member is FamilyMember => !!member);
+    this.currentSpouses = (current?.spouseIds ?? [])
+      .map((id) => this.member(id))
+      .filter((member): member is FamilyMember => !!member);
+
+    const currentParentIds = new Set(current?.parentIds ?? []);
+    const currentChildIds = new Set(this.currentChildren.map((child) => child.id));
+    this.currentSiblings = current
+      ? members.filter(
+          (member) =>
+            member.id !== current.id &&
+            member.parentIds.length > 0 &&
+            member.parentIds.some((id) => currentParentIds.has(id)),
+        )
+      : [];
+
+    this.currentParentIds = currentParentIds;
+    this.currentChildIds = currentChildIds;
+    this.currentSiblingIds = new Set(this.currentSiblings.map((sibling) => sibling.id));
+    this.currentGrandparentIds = new Set(currentParents.flatMap((parent) => parent.parentIds));
+    this.currentGrandchildIds = new Set(this.currentChildren.flatMap((child) => child.childrenIds));
+    this.parentSiblingIds = new Set(currentParents.flatMap((parent) => parent.siblingIds));
+
+    const currentParentParents = new Set(currentParents.flatMap((parent) => parent.parentIds));
+    this.parentSiblingCandidates = members.filter(
+      (member) =>
+        this.parentSiblingIds.has(member.id) ||
+        (member.parentIds.length > 0 &&
+          member.parentIds.some((id) => currentParentParents.has(id))),
+    );
+  }
+
+  private marriageBetween(firstId: number, secondId: number): FamilyRelationship | undefined {
+    return this.marriagesByMember
+      .get(firstId)
+      ?.find((relationship) => relationship.memberIds?.includes(secondId));
+  }
+
   protected selectFamily(familyId: string): void {
     const family = this.families().find((item) => item.familyId === familyId);
 
@@ -110,6 +230,38 @@ export class FamilyTree implements OnInit {
     }
 
     const familyMemberIds = new Set(family.memberIds);
+    const rootMemberIds = new Set(family.rootMemberIds);
+    const familyMembershipsByBranch = new Map<string, number[]>();
+    const firstMembershipByMember = new Map<
+      number,
+      { membership: FamilyMembership; index: number }
+    >();
+
+    data.familyMemberships.forEach((membership, index) => {
+      if (membership.familyId !== family.familyId) {
+        return;
+      }
+
+      const branchMemberships = familyMembershipsByBranch.get(membership.branchId);
+
+      if (branchMemberships) {
+        branchMemberships.push(membership.memberId);
+      } else {
+        familyMembershipsByBranch.set(membership.branchId, [membership.memberId]);
+      }
+
+      if (!firstMembershipByMember.has(membership.memberId)) {
+        firstMembershipByMember.set(membership.memberId, { membership, index });
+      }
+    });
+
+    const branchesById = new Map<string, FamilyBranch>();
+
+    for (const branch of family.branches) {
+      if (!branchesById.has(branch.branchId)) {
+        branchesById.set(branch.branchId, branch);
+      }
+    }
 
     const roots = family.rootMemberIds
       .map((id) => this.member(id))
@@ -119,35 +271,32 @@ export class FamilyTree implements OnInit {
 
     const branchViews = family.branches
       .map((branch) => {
-        const memberships = data.familyMemberships.filter(
-          (item) => item.familyId === family.familyId && item.branchId === branch.branchId,
-        );
-
         const branchMemberIds = new Set(
-          memberships.map((item) => item.memberId).filter((id) => familyMemberIds.has(id)),
+          (familyMembershipsByBranch.get(branch.branchId) ?? []).filter((id) =>
+            familyMemberIds.has(id),
+          ),
         );
 
         const branchMembers = [...branchMemberIds]
           .map((id) => this.member(id))
           .filter((member): member is FamilyMember => !!member)
-          .filter((member) => !family.rootMemberIds.includes(member.id))
+          .filter((member) => !rootMemberIds.has(member.id))
           .map((member) => ({
             member,
             generation: this.getGeneration(
               member.id,
               branchMemberIds,
-              family.rootMemberIds,
-              data.relationships,
+              rootMemberIds,
+              this.parentChildRelationshipsByChild,
             ),
           }))
           .sort(
             (a, b) => a.generation - b.generation || a.member.name.localeCompare(b.member.name),
           );
 
-        const connections: BranchConnection[] = data.relationships
+        const connections: BranchConnection[] = this.parentChildRelationships
           .filter(
             (relationship) =>
-              relationship.type === 'ParentChild' &&
               relationship.childId !== undefined &&
               branchMemberIds.has(relationship.childId) &&
               relationship.parentIds?.some((id) => familyMemberIds.has(id)),
@@ -159,23 +308,27 @@ export class FamilyTree implements OnInit {
               .filter((person): person is FamilyMember => !!person)
               .filter((person) => familyMemberIds.has(person.id));
 
-            const parentMembership = data.familyMemberships.find(
-              (item) =>
-                item.familyId === family.familyId &&
-                parents.some((parent) => parent.id === item.memberId),
-            );
+            let parentMembership: FamilyMembership | undefined;
+            let parentMembershipIndex = Number.POSITIVE_INFINITY;
 
-            const childMembership = data.familyMemberships.find(
-              (item) => item.familyId === family.familyId && item.memberId === child?.id,
-            );
+            for (const parent of parents) {
+              const candidate = firstMembershipByMember.get(parent.id);
 
-            const parentBranch = family.branches.find(
-              (item) => item.branchId === parentMembership?.branchId,
-            );
+              if (candidate && candidate.index < parentMembershipIndex) {
+                parentMembership = candidate.membership;
+                parentMembershipIndex = candidate.index;
+              }
+            }
 
-            const childBranch = family.branches.find(
-              (item) => item.branchId === childMembership?.branchId,
-            );
+            const childMembership = child
+              ? firstMembershipByMember.get(child.id)?.membership
+              : undefined;
+            const parentBranch = parentMembership
+              ? branchesById.get(parentMembership.branchId)
+              : undefined;
+            const childBranch = childMembership
+              ? branchesById.get(childMembership.branchId)
+              : undefined;
 
             return {
               parentNames: parents.map((parent) => parent.name),
@@ -187,10 +340,9 @@ export class FamilyTree implements OnInit {
 
         // Group spouses and their children by the exact marriage record.
         // A remarried person can appear in multiple groups using the same ID.
-        const marriageGroups: MarriageGroup[] = data.relationships
+        const marriageGroups: MarriageGroup[] = this.marriageRelationships
           .filter(
             (relationship) =>
-              relationship.type === 'Marriage' &&
               (relationship.memberIds?.length ?? 0) === 2 &&
               relationship.memberIds!.some((id) => branchMemberIds.has(id)),
           )
@@ -203,10 +355,9 @@ export class FamilyTree implements OnInit {
                 (person): person is FamilyMember => !!person && familyMemberIds.has(person.id),
               );
 
-            const children = data.relationships
+            const children = (this.parentChildRelationshipsByParent.get(spouseIds[0]) ?? [])
               .filter(
                 (parentChild) =>
-                  parentChild.type === 'ParentChild' &&
                   parentChild.childId !== undefined &&
                   parentChild.parentIds?.length === 2 &&
                   spouseIds.every((id) => parentChild.parentIds!.includes(id)) &&
@@ -252,11 +403,11 @@ export class FamilyTree implements OnInit {
   private getGeneration(
     memberId: number,
     branchMemberIds: Set<number>,
-    rootIds: number[],
-    relationships: FamilyRelationship[],
+    rootIds: Set<number>,
+    parentChildRelationshipsByChild: Map<number, FamilyRelationship>,
     visited = new Set<number>(),
   ): number {
-    if (rootIds.includes(memberId)) {
+    if (rootIds.has(memberId)) {
       return 1;
     }
 
@@ -266,27 +417,29 @@ export class FamilyTree implements OnInit {
 
     visited.add(memberId);
 
-    const parentRelationship = relationships.find(
-      (item) => item.type === 'ParentChild' && item.childId === memberId,
-    );
-
-    const parents = parentRelationship?.parentIds ?? [];
+    const parents = parentChildRelationshipsByChild.get(memberId)?.parentIds ?? [];
 
     if (!parents.length) {
       return 2;
     }
 
     const parentGenerations = parents
-      .filter((id) => rootIds.includes(id) || branchMemberIds.has(id))
+      .filter((id) => rootIds.has(id) || branchMemberIds.has(id))
       .map((id) =>
-        this.getGeneration(id, branchMemberIds, rootIds, relationships, new Set(visited)),
+        this.getGeneration(
+          id,
+          branchMemberIds,
+          rootIds,
+          parentChildRelationshipsByChild,
+          new Set(visited),
+        ),
       );
 
     return parentGenerations.length ? Math.max(...parentGenerations) + 1 : 2;
   }
 
   protected member(id: number): FamilyMember | undefined {
-    return this.members().find((person) => person.id === id);
+    return this.membersById.get(id) ?? this.members().find((person) => person.id === id);
   }
 
   protected isCurrentUser(member: FamilyMember): boolean {
@@ -306,64 +459,46 @@ export class FamilyTree implements OnInit {
   }
 
   protected relationToCurrent(member: FamilyMember): string {
+    const cachedLabel = this.relationLabelCache.get(member);
+
+    if (cachedLabel !== undefined) {
+      return cachedLabel;
+    }
+
+    const label = this.calculateRelationToCurrent(member);
+    this.relationLabelCache.set(member, label);
+    return label;
+  }
+
+  private calculateRelationToCurrent(member: FamilyMember): string {
     const current = this.currentMember();
 
     if (!current) return 'Relative';
     if (member.id === current.id) return 'Me';
 
-    const all = this.members();
-    const relationships = this.familyData()?.relationships ?? [];
-
     const genderLabel = (person: FamilyMember, male: string, female: string): string =>
       person.gender === 'Female' ? female : male;
-
-    const marriageBetween = (firstId: number, secondId: number): FamilyRelationship | undefined =>
-      relationships.find(
-        (item) =>
-          item.type === 'Marriage' &&
-          item.memberIds?.includes(firstId) &&
-          item.memberIds?.includes(secondId),
-      );
 
     const withDeceasedSuffix = (label: string, person: FamilyMember): string =>
       this.isDeceased(person) ? `${label} (deceased)` : label;
 
-    const currentParents = current.parentIds
-      .map((id) => this.member(id))
-      .filter((person): person is FamilyMember => !!person);
-
-    const currentChildren = current.childrenIds
-      .map((id) => this.member(id))
-      .filter((person): person is FamilyMember => !!person);
-
-    const currentSiblings = all.filter(
-      (person) =>
-        person.id !== current.id &&
-        person.parentIds.length > 0 &&
-        person.parentIds.some((id) => current.parentIds.includes(id)),
-    );
-
-    const currentSpouses = current.spouseIds
-      .map((id) => this.member(id))
-      .filter((person): person is FamilyMember => !!person);
-
     // Direct parent relationship.
-    if (currentParents.some((person) => person.id === member.id)) {
+    if (this.currentParentIds.has(member.id)) {
       return genderLabel(member, 'Father', 'Mother');
     }
 
     // Direct child relationship.
-    if (currentChildren.some((person) => person.id === member.id)) {
+    if (this.currentChildIds.has(member.id)) {
       return genderLabel(member, 'Son', 'Daughter');
     }
 
     // Direct sibling relationship.
-    if (currentSiblings.some((person) => person.id === member.id)) {
+    if (this.currentSiblingIds.has(member.id)) {
       return genderLabel(member, 'Brother', 'Sister');
     }
 
     // Current or former spouse.
-    const spouseRelationship = marriageBetween(current.id, member.id);
+    const spouseRelationship = this.marriageBetween(current.id, member.id);
 
     if (spouseRelationship) {
       if (spouseRelationship.status === 'Divorced') {
@@ -374,47 +509,34 @@ export class FamilyTree implements OnInit {
     }
 
     // Grandparents.
-    if (currentParents.some((parent) => parent.parentIds.includes(member.id))) {
+    if (this.currentGrandparentIds.has(member.id)) {
       return genderLabel(member, 'Grandfather', 'Grandmother');
     }
 
     // Grandchildren.
-    if (currentChildren.some((child) => child.childrenIds.includes(member.id))) {
+    if (this.currentGrandchildIds.has(member.id)) {
       return genderLabel(member, 'Grandson', 'Granddaughter');
     }
 
     // Aunts and uncles: siblings of either parent.
-    const parentSiblingIds = new Set(currentParents.flatMap((parent) => parent.siblingIds));
-
-    const parentSiblings = all.filter(
-      (person) =>
-        parentSiblingIds.has(person.id) ||
-        (person.id !== member.id &&
-          currentParents.some(
-            (parent) =>
-              person.parentIds.length > 0 &&
-              person.parentIds.some((id) => parent.parentIds.includes(id)),
-          )),
-    );
-
-    if (parentSiblings.some((person) => person.id === member.id)) {
+    if (this.parentSiblingIds.has(member.id)) {
       return genderLabel(member, 'Uncle', 'Aunt');
     }
 
     // Nieces and nephews.
-    if (currentSiblings.some((sibling) => sibling.childrenIds.includes(member.id))) {
+    if (this.currentSiblings.some((sibling) => sibling.childrenIds.includes(member.id))) {
       return genderLabel(member, 'Nephew', 'Niece');
     }
 
     // Cousins: children of parents' siblings.
-    if (member.parentIds.some((id) => parentSiblingIds.has(id))) {
+    if (member.parentIds.some((id) => this.parentSiblingIds.has(id))) {
       return 'Cousin';
     }
 
     // Spouse's siblings, including former siblings-in-law.
-    for (const spouse of currentSpouses) {
+    for (const spouse of this.currentSpouses) {
       if (spouse.siblingIds.includes(member.id)) {
-        const marriage = marriageBetween(current.id, spouse.id);
+        const marriage = this.marriageBetween(current.id, spouse.id);
 
         if (marriage?.status === 'Divorced') {
           return genderLabel(member, 'Former brother-in-law', 'Former sister-in-law');
@@ -425,8 +547,8 @@ export class FamilyTree implements OnInit {
     }
 
     // Siblings' spouses, including divorced and widowed relationships.
-    for (const sibling of currentSiblings) {
-      const marriage = marriageBetween(sibling.id, member.id);
+    for (const sibling of this.currentSiblings) {
+      const marriage = this.marriageBetween(sibling.id, member.id);
 
       if (marriage) {
         if (marriage.status === 'Divorced') {
@@ -438,22 +560,26 @@ export class FamilyTree implements OnInit {
     }
 
     // Parents-in-law.
-    for (const spouse of currentSpouses) {
+    for (const spouse of this.currentSpouses) {
       if (spouse.parentIds.includes(member.id)) {
         return genderLabel(member, 'Father-in-law', 'Mother-in-law');
       }
     }
 
     // Children-in-law.
-    for (const child of currentChildren) {
+    for (const child of this.currentChildren) {
       if (child.spouseIds.includes(member.id)) {
         return genderLabel(member, 'Son-in-law', 'Daughter-in-law');
       }
     }
 
     // Spouses of aunts and uncles.
-    for (const relative of parentSiblings) {
-      const marriage = marriageBetween(relative.id, member.id);
+    for (const relative of this.parentSiblingCandidates) {
+      if (!this.parentSiblingIds.has(relative.id) && relative.id === member.id) {
+        continue;
+      }
+
+      const marriage = this.marriageBetween(relative.id, member.id);
 
       if (marriage) {
         return genderLabel(member, 'Uncle by marriage', 'Aunt by marriage');
@@ -494,9 +620,7 @@ export class FamilyTree implements OnInit {
   }
 
   protected marriageHistory(member: FamilyMember): FamilyRelationship[] {
-    return (this.familyData()?.relationships ?? []).filter(
-      (item) => item.type === 'Marriage' && item.memberIds?.includes(member.id),
-    );
+    return [...(this.marriagesByMember.get(member.id) ?? [])];
   }
 
   protected isDivorced(member: FamilyMember): boolean {

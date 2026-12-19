@@ -139,6 +139,11 @@ interface RawFamilyData {
   permissionRoleOptions: string[];
 }
 
+interface IndexedParentChildRelationship {
+  relationshipIndex: number;
+  childId: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -176,46 +181,86 @@ export class FamilyMembersService {
   }
 
   private mapFamilyData(raw: RawFamilyData): FamilyData {
+    const parentIdsByChild = new Map<number, number[]>();
+    const childIdsByParent = new Map<number, number[]>();
+    const spouseIdsByMember = new Map<number, number[]>();
+    const parentChildRelationshipsByParent = new Map<number, IndexedParentChildRelationship[]>();
+
+    const append = <T>(map: Map<number, T[]>, key: number, values: readonly T[]): void => {
+      const entries = map.get(key);
+
+      if (entries) {
+        entries.push(...values);
+      } else {
+        map.set(key, [...values]);
+      }
+    };
+
+    raw.relationships.forEach((relationship, relationshipIndex) => {
+      if (relationship.type === 'ParentChild') {
+        const parentIds = relationship.parentIds ?? [];
+
+        if (relationship.childId !== undefined) {
+          append(parentIdsByChild, relationship.childId, parentIds);
+
+          for (const parentId of parentIds) {
+            append(childIdsByParent, parentId, [relationship.childId]);
+          }
+
+          for (const parentId of new Set(parentIds)) {
+            append(parentChildRelationshipsByParent, parentId, [
+              { relationshipIndex, childId: relationship.childId },
+            ]);
+          }
+        }
+      } else {
+        const memberIds = relationship.memberIds ?? [];
+
+        for (const memberId of new Set(memberIds)) {
+          append(
+            spouseIdsByMember,
+            memberId,
+            memberIds.filter((id) => id !== memberId),
+          );
+        }
+      }
+    });
+
+    const membersById = new Map<number, RawFamilyMember>();
+
+    for (const member of raw.members) {
+      if (!membersById.has(member.id)) {
+        membersById.set(member.id, member);
+      }
+    }
+
+    const currentParentIds = new Set(parentIdsByChild.get(raw.currentUserId) ?? []);
+    const currentChildIds = new Set(childIdsByParent.get(raw.currentUserId) ?? []);
+    const currentSpouseIds = new Set(spouseIdsByMember.get(raw.currentUserId) ?? []);
+    const currentSiblingIds = new Set(
+      this.getSiblingIds(
+        raw.currentUserId,
+        [...currentParentIds],
+        parentChildRelationshipsByParent,
+      ),
+    );
+
     const members = raw.members.map((member) => {
-      const parentIds = raw.relationships
-        .filter(
-          (relationship) =>
-            relationship.type === 'ParentChild' && relationship.childId === member.id,
-        )
-        .flatMap((relationship) => relationship.parentIds ?? []);
-
-      const childrenIds = raw.relationships
-        .filter(
-          (relationship) =>
-            relationship.type === 'ParentChild' && relationship.parentIds?.includes(member.id),
-        )
-        .map((relationship) => relationship.childId!)
-        .filter((id) => id !== undefined);
-
-      const spouseIds = raw.relationships
-        .filter(
-          (relationship) =>
-            relationship.type === 'Marriage' && relationship.memberIds?.includes(member.id),
-        )
-        .flatMap((relationship) => relationship.memberIds ?? [])
-        .filter((id) => id !== member.id);
-
-      const siblingIds = raw.relationships
-        .filter(
-          (relationship) =>
-            relationship.type === 'ParentChild' &&
-            relationship.parentIds?.some((id) => parentIds.includes(id)),
-        )
-        .map((relationship) => relationship.childId!)
-        .filter((id) => id !== undefined && id !== member.id);
+      const parentIds = parentIdsByChild.get(member.id) ?? [];
+      const childrenIds = childIdsByParent.get(member.id) ?? [];
+      const spouseIds = spouseIdsByMember.get(member.id) ?? [];
+      const siblingIds = this.getSiblingIds(member.id, parentIds, parentChildRelationshipsByParent);
 
       return {
         ...member,
         relation: this.getRelationLabel(
           member.id,
           raw.currentUserId,
-          raw.members,
-          raw.relationships,
+          membersById,
+          currentParentIds,
+          currentChildIds,
+          currentSpouseIds,
+          currentSiblingIds,
         ),
         parentIds: [...new Set(parentIds)],
         spouseIds: [...new Set(spouseIds)],
@@ -237,7 +282,7 @@ export class FamilyMembersService {
       familyName: primaryFamily?.familyName ?? '',
       familyDescription: primaryFamily?.description ?? '',
       statistics: {
-        generations: this.calculateGenerationCount(primaryFamily, raw.relationships),
+        generations: this.calculateGenerationCount(primaryFamily, childIdsByParent),
         familyBranches: primaryFamily?.branches.length ?? 0,
       },
 
@@ -250,54 +295,61 @@ export class FamilyMembersService {
     };
   }
 
+  private getSiblingIds(
+    memberId: number,
+    parentIds: number[],
+    relationshipsByParent: Map<number, IndexedParentChildRelationship[]>,
+  ): number[] {
+    const matchingRelationships = new Map<number, number>();
+
+    for (const parentId of parentIds) {
+      for (const relationship of relationshipsByParent.get(parentId) ?? []) {
+        matchingRelationships.set(relationship.relationshipIndex, relationship.childId);
+      }
+    }
+
+    const siblingIds = new Set<number>();
+
+    for (const [, childId] of [...matchingRelationships].sort(
+      ([firstIndex], [secondIndex]) => firstIndex - secondIndex,
+    )) {
+      if (childId !== memberId) {
+        siblingIds.add(childId);
+      }
+    }
+
+    return [...siblingIds];
+  }
+
   private getRelationLabel(
     memberId: number,
     currentUserId: number,
-    members: RawFamilyMember[],
-    relationships: FamilyRelationship[],
+    membersById: Map<number, RawFamilyMember>,
+    currentParentIds: Set<number>,
+    currentChildIds: Set<number>,
+    currentSpouseIds: Set<number>,
+    currentSiblingIds: Set<number>,
   ): string {
     if (memberId === currentUserId) {
       return 'Me';
     }
 
-    const currentParents = relationships
-      .filter((item) => item.type === 'ParentChild' && item.childId === currentUserId)
-      .flatMap((item) => item.parentIds ?? []);
-
-    if (currentParents.includes(memberId)) {
-      const member = members.find((item) => item.id === memberId);
+    if (currentParentIds.has(memberId)) {
+      const member = membersById.get(memberId);
       return member?.gender === 'Female' ? 'Mother' : 'Father';
     }
 
-    const currentChildren = relationships
-      .filter((item) => item.type === 'ParentChild' && item.parentIds?.includes(currentUserId))
-      .map((item) => item.childId);
-
-    if (currentChildren.includes(memberId)) {
-      const member = members.find((item) => item.id === memberId);
+    if (currentChildIds.has(memberId)) {
+      const member = membersById.get(memberId);
       return member?.gender === 'Female' ? 'Daughter' : 'Son';
     }
 
-    const isSpouse = relationships.some(
-      (item) =>
-        item.type === 'Marriage' &&
-        item.memberIds?.includes(currentUserId) &&
-        item.memberIds.includes(memberId),
-    );
-
-    if (isSpouse) {
+    if (currentSpouseIds.has(memberId)) {
       return 'Spouse';
     }
 
-    const sharesParent = relationships.some(
-      (item) =>
-        item.type === 'ParentChild' &&
-        item.childId === memberId &&
-        item.parentIds?.some((parentId) => currentParents.includes(parentId)),
-    );
-
-    if (sharesParent) {
-      const member = members.find((item) => item.id === memberId);
+    if (currentSiblingIds.has(memberId)) {
+      const member = membersById.get(memberId);
       return member?.gender === 'Female' ? 'Sister' : 'Brother';
     }
 
@@ -306,7 +358,7 @@ export class FamilyMembersService {
 
   private calculateGenerationCount(
     family: FamilyTree | undefined,
-    relationships: FamilyRelationship[],
+    childIdsByParent: Map<number, number[]>,
   ): number {
     if (!family) {
       return 0;
@@ -324,17 +376,11 @@ export class FamilyMembersService {
 
       generationByMember.set(memberId, generation);
 
-      relationships
-        .filter(
-          (relationship) =>
-            relationship.type === 'ParentChild' &&
-            relationship.parentIds?.includes(memberId) &&
-            relationship.childId !== undefined &&
-            memberIds.has(relationship.childId),
-        )
-        .forEach((relationship) => {
-          visit(relationship.childId!, generation + 1);
-        });
+      for (const childId of childIdsByParent.get(memberId) ?? []) {
+        if (memberIds.has(childId)) {
+          visit(childId, generation + 1);
+        }
+      }
     };
 
     family.rootMemberIds.forEach((memberId) => visit(memberId, 1));
