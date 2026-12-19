@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import {
@@ -10,21 +10,7 @@ import { FamilyTree as FamilyTreeComponent } from './family-tree';
 
 describe('FamilyTree', () => {
   it('preserves branch ordering, marriage history, divorce, and deceased presentation', () => {
-    const data = createFamilyData();
-    const familyService = {
-      getFamilyData: jest.fn(() => of(data)),
-      getAccessibleFamiliesFromData: jest.fn(() => data.families),
-    } satisfies Pick<FamilyMembersService, 'getFamilyData' | 'getAccessibleFamiliesFromData'>;
-
-    TestBed.configureTestingModule({
-      imports: [FamilyTreeComponent],
-      providers: [provideRouter([]), { provide: FamilyMembersService, useValue: familyService }],
-    });
-
-    const fixture = TestBed.createComponent(FamilyTreeComponent);
-    fixture.detectChanges();
-
-    const element = fixture.nativeElement as HTMLElement;
+    const element = renderFamilyTree().nativeElement as HTMLElement;
     const standaloneNames = Array.from(
       element.querySelectorAll('.standalone-members .node-name'),
     ).map((node) => node.textContent?.trim());
@@ -59,7 +45,56 @@ describe('FamilyTree', () => {
       ),
     ).toEqual(['First Child', 'Second Child']);
   });
+
+  it('renders the root couple only in Family Roots and retains descendant marriages', () => {
+    const element = renderFamilyTree().nativeElement as HTMLElement;
+    const rootNames = Array.from(element.querySelectorAll('.root-members .node-name')).map((node) =>
+      node.textContent?.trim(),
+    );
+    const branchNames = Array.from(
+      element.querySelectorAll('.family-branch .member-node .node-name'),
+    ).map((node) => node.textContent?.trim());
+    const allNames = Array.from(element.querySelectorAll('.member-node .node-name')).map((node) =>
+      node.textContent?.trim(),
+    );
+
+    expect(rootNames).toEqual(['Root Spouse', 'Root']);
+    expect(branchNames).not.toContain('Root Spouse');
+    expect(branchNames).not.toContain('Root');
+    expect(allNames.filter((name) => name === 'Root Spouse')).toHaveLength(1);
+    expect(allNames.filter((name) => name === 'Root')).toHaveLength(1);
+    expect(element.querySelectorAll('.marriage-status')).toHaveLength(3);
+    expect(
+      Array.from(element.querySelectorAll('.spouse-row .node-name')).map((node) =>
+        node.textContent?.trim(),
+      ),
+    ).toEqual([
+      'Current Member',
+      'Former Spouse',
+      'Current Member',
+      'Current Spouse',
+      'Current Member',
+      'Deceased Spouse',
+    ]);
+  });
 });
+
+function renderFamilyTree(): ComponentFixture<FamilyTreeComponent> {
+  const data = createFamilyData();
+  const familyService = {
+    getFamilyData: jest.fn(() => of(data)),
+    getAccessibleFamiliesFromData: jest.fn(() => data.families),
+  } satisfies Pick<FamilyMembersService, 'getFamilyData' | 'getAccessibleFamiliesFromData'>;
+
+  TestBed.configureTestingModule({
+    imports: [FamilyTreeComponent],
+    providers: [provideRouter([]), { provide: FamilyMembersService, useValue: familyService }],
+  });
+
+  const fixture = TestBed.createComponent(FamilyTreeComponent);
+  fixture.detectChanges();
+  return fixture;
+}
 
 function createFamilyData(): FamilyData {
   const member = (
@@ -92,7 +127,11 @@ function createFamilyData(): FamilyData {
   });
 
   const members = [
-    member(100, 'Root', 'Male', 'Father', { childrenIds: [101, 107, 108] }),
+    member(99, 'Root Spouse', 'Female', 'Mother', { spouseIds: [100] }),
+    member(100, 'Root', 'Male', 'Father', {
+      spouseIds: [99],
+      childrenIds: [101, 107, 108],
+    }),
     member(101, 'Current Member', 'Male', 'Me', {
       parentIds: [100],
       spouseIds: [102, 104, 106],
@@ -122,7 +161,7 @@ function createFamilyData(): FamilyData {
     familyId: 'test-family',
     familyName: 'Test Family',
     description: '',
-    rootMemberIds: [100],
+    rootMemberIds: [99, 100],
     memberIds: members.map((person) => person.id),
     parentFamilyId: null,
     dropdownOrder: 1,
@@ -131,7 +170,7 @@ function createFamilyData(): FamilyData {
         branchId: 'test-branch',
         name: 'Test Branch',
         parentBranchId: null,
-        rootMemberIds: [100],
+        rootMemberIds: [99, 100],
         color: '#000000',
       },
     ],
@@ -147,15 +186,20 @@ function createFamilyData(): FamilyData {
     statistics: { generations: 3, familyBranches: 1 },
     members,
     families: [family],
-    familyMemberships: members
-      .filter((person) => person.id !== 100)
-      .map((person) => ({
-        familyId: family.familyId,
-        memberId: person.id,
-        branchId: 'test-branch',
-        membershipType: 'BirthFamily',
-      })),
+    familyMemberships: members.map((person) => ({
+      familyId: family.familyId,
+      memberId: person.id,
+      branchId: 'test-branch',
+      membershipType: 'BirthFamily',
+    })),
     relationships: [
+      {
+        relationshipId: 'root-marriage',
+        type: 'Marriage',
+        memberIds: [99, 100],
+        status: 'Active',
+        marriageDate: '1968-05-18',
+      },
       { relationshipId: 'root-current', type: 'ParentChild', parentIds: [100], childId: 101 },
       { relationshipId: 'root-zebra', type: 'ParentChild', parentIds: [100], childId: 107 },
       { relationshipId: 'root-alpha', type: 'ParentChild', parentIds: [100], childId: 108 },

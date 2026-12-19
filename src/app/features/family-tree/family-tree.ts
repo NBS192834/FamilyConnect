@@ -344,7 +344,9 @@ export class FamilyTree implements OnInit {
           .filter(
             (relationship) =>
               (relationship.memberIds?.length ?? 0) === 2 &&
-              relationship.memberIds!.some((id) => branchMemberIds.has(id)),
+              relationship.memberIds!.some(
+                (id) => branchMemberIds.has(id) && !rootMemberIds.has(id),
+              ),
           )
           .map((relationship) => {
             const spouseIds = relationship.memberIds ?? [];
