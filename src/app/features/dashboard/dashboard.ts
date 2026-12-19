@@ -58,9 +58,6 @@ export class Dashboard implements OnInit {
         this.familyName = data.familyName;
         this.familyDescription = data.familyDescription;
 
-        const activeCount = members.filter(
-          member => member.status === 'Active'
-        ).length;
 
         const pendingMembers = members.filter(
           member => member.status === 'Pending'

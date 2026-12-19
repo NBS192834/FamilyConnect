@@ -1,4 +1,4 @@
-﻿import { Component, signal } from '@angular/core';
+﻿import { Component } from '@angular/core';
 import {
   RouterLink,
   RouterLinkActive,
@@ -12,5 +12,4 @@ import {
   styleUrl: './app.scss',
 })
 export class App {
-  protected readonly title = signal('FamilyConnect');
 }

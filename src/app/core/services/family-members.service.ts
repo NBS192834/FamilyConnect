@@ -165,23 +165,11 @@ export class FamilyMembersService {
     );
   }
 
-  getMemberById(id: number): Observable<FamilyMember | undefined> {
-    return this.getMembers().pipe(
-      map(members => members.find(member => member.id === id))
-    );
-  }
-
   getFamilies(): Observable<FamilyTree[]> {
     return this.getFamilyData().pipe(
       map(data => [...data.families].sort(
         (a, b) => a.dropdownOrder - b.dropdownOrder
       ))
-    );
-  }
-
-  getFamilyById(familyId: string): Observable<FamilyTree | undefined> {
-    return this.getFamilies().pipe(
-      map(families => families.find(family => family.familyId === familyId))
     );
   }
 
@@ -220,69 +208,6 @@ export class FamilyMembersService {
           permission.canView
         );
       })
-    );
-  }
-
-  getMemberFamilies(memberId: number): Observable<FamilyTree[]> {
-    return this.getFamilyData().pipe(
-      map(data => {
-        const familyIds = new Set(
-          data.familyMemberships
-            .filter(item => item.memberId === memberId)
-            .map(item => item.familyId)
-        );
-
-        return data.families.filter(family =>
-          familyIds.has(family.familyId)
-        );
-      })
-    );
-  }
-
-  getMemberFamilyDetails(
-    memberId: number
-  ): Observable<MemberFamilyDetails | undefined> {
-    return this.getFamilyData().pipe(
-      map(data => {
-        const member = data.members.find(item => item.id === memberId);
-
-        if (!member) {
-          return undefined;
-        }
-
-        const memberships = data.familyMemberships.filter(
-          item => item.memberId === memberId
-        );
-
-        const familyIds = new Set(
-          memberships.map(item => item.familyId)
-        );
-
-        return {
-          member,
-          memberships,
-          families: data.families.filter(family =>
-            familyIds.has(family.familyId)
-          ),
-          relationships: data.relationships.filter(relationship =>
-            relationship.memberIds?.includes(memberId) ||
-            relationship.parentIds?.includes(memberId) ||
-            relationship.childId === memberId
-          )
-        };
-      })
-    );
-  }
-
-  getRelationshipsForMember(
-    memberId: number
-  ): Observable<FamilyRelationship[]> {
-    return this.getFamilyData().pipe(
-      map(data => data.relationships.filter(relationship =>
-        relationship.memberIds?.includes(memberId) ||
-        relationship.parentIds?.includes(memberId) ||
-        relationship.childId === memberId
-      ))
     );
   }
 
