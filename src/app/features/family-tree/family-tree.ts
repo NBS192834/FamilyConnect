@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+﻿import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   FamilyData,
@@ -9,18 +9,11 @@ import {
   FamilyMembersService
 } from '../../core/services/family-members.service';
 
-interface BranchMember {
-  member: FamilyMember;
-  generation: number;
-  color: string;
-}
-
 interface BranchConnection {
   parentNames: string[];
   childName: string;
   parentColor: string;
   childColor: string;
-  relationshipLabel: string;
 }
 
 interface MarriageGroup {
@@ -33,7 +26,6 @@ interface MarriageGroup {
 
 interface BranchView {
   branch: FamilyBranch;
-  members: BranchMember[];
   connections: BranchConnection[];
   marriageGroups: MarriageGroup[];
   standaloneMembers: FamilyMember[];
@@ -158,7 +150,6 @@ export class FamilyTree implements OnInit {
             family.rootMemberIds,
             data.relationships
           ),
-          color: branch.color
         }))
         .sort((a, b) =>
           a.generation - b.generation ||
@@ -203,10 +194,7 @@ export class FamilyTree implements OnInit {
             parentNames: parents.map(parent => parent.name),
             childName: child?.name ?? 'Unknown',
             parentColor: parentBranch?.color ?? branch.color,
-            childColor: childBranch?.color ?? branch.color,
-            relationshipLabel: parents.length > 1
-              ? 'Parents → Child'
-              : 'Parent → Child'
+            childColor: childBranch?.color ?? branch.color
           };
         });
 
@@ -266,12 +254,11 @@ export class FamilyTree implements OnInit {
 
       return {
         branch,
-        members: branchMembers,
         connections,
         marriageGroups,
         standaloneMembers
       };
-    }).filter(view => view.members.length > 0);
+    }).filter(view => view.marriageGroups.length > 0 || view.standaloneMembers.length > 0);
 
     this.branches.set(branchViews);
   }
@@ -583,11 +570,7 @@ export class FamilyTree implements OnInit {
     return member.status === 'Deceased' || !!member.deathDate;
   }
 
-  protected getMarriageLabel(relationship: FamilyRelationship): string {
-    if (relationship.status === 'Divorced') return 'Divorced';
-    if (relationship.status === 'Widowed') return 'Widowed';
-    return 'Married';
-  }
+
 }
 
 

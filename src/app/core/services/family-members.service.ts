@@ -108,12 +108,6 @@ export interface FamilyData {
   recentActivity: FamilyActivity[];
 }
 
-export interface MemberFamilyDetails {
-  member: FamilyMember;
-  families: FamilyTree[];
-  memberships: FamilyMembership[];
-  relationships: FamilyRelationship[];
-}
 
 interface RawFamilyMember {
   id: number;
@@ -165,13 +159,6 @@ export class FamilyMembersService {
     );
   }
 
-  getFamilies(): Observable<FamilyTree[]> {
-    return this.getFamilyData().pipe(
-      map(data => [...data.families].sort(
-        (a, b) => a.dropdownOrder - b.dropdownOrder
-      ))
-    );
-  }
 
   getAccessibleFamilies(userId?: number): Observable<FamilyTree[]> {
     return this.getFamilyData().pipe(
@@ -194,22 +181,6 @@ export class FamilyMembersService {
     );
   }
 
-  canAccessFamily(
-    familyId: string,
-    userId?: number
-  ): Observable<boolean> {
-    return this.getFamilyData().pipe(
-      map(data => {
-        const effectiveUserId = userId ?? data.currentUserId;
-
-        return data.familyPermissions.some(permission =>
-          permission.familyId === familyId &&
-          permission.userId === effectiveUserId &&
-          permission.canView
-        );
-      })
-    );
-  }
 
   private mapFamilyData(raw: RawFamilyData): FamilyData {
     const members = raw.members.map(member => {

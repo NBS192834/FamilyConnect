@@ -61,9 +61,6 @@ h1 {
   background: #1d4ed8;
 }
 
-.primary-button span {
-  font-size: 18px;
-}
 
 .secondary-button {
   border: 1px solid #cbd5e1;
@@ -177,9 +174,6 @@ h1 {
   color: #94a3b8;
 }
 
-.search-box span {
-  font-size: 22px;
-}
 
 .search-box input {
   width: 100%;
@@ -289,17 +283,6 @@ h1 {
   text-align: center;
 }
 
-.empty-state span,
-.empty-state strong,
-.empty-state small {
-  display: block;
-}
-
-.empty-state span {
-  margin-bottom: 8px;
-  color: #94a3b8;
-  font-size: 25px;
-}
 
 .empty-state strong {
   color: #334155;
