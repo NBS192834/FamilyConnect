@@ -1,4 +1,5 @@
-﻿import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
   FamilyData,
@@ -33,13 +34,13 @@ interface BranchView {
 
 @Component({
   selector: 'app-family-tree',
-  standalone: true,
   imports: [RouterLink],
   templateUrl: './family-tree.html',
   styleUrl: './family-tree.scss'
 })
 export class FamilyTree implements OnInit {
   private readonly familyService = inject(FamilyMembersService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly currentUserId = signal<number | null>(null);
   protected readonly members = signal<FamilyMember[]>([]);
@@ -55,7 +56,9 @@ export class FamilyTree implements OnInit {
   protected readonly selectedFamily = signal<FamilyTreeModel | null>(null);
 
   ngOnInit(): void {
-    this.familyService.getFamilyData().subscribe({
+    this.familyService.getFamilyData().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: data => {
         this.familyData.set(data);
         this.members.set(data.members);
@@ -67,27 +70,22 @@ export class FamilyTree implements OnInit {
 
         this.currentMember.set(current ?? null);
 
-        this.familyService.getAccessibleFamilies(data.currentUserId)
-          .subscribe({
-            next: accessible => {
-              this.families.set(accessible);
+        const accessible = this.familyService.getAccessibleFamiliesFromData(
+          data,
+          data.currentUserId
+        );
+        this.families.set(accessible);
 
-              if (!accessible.length) {
-                this.errorMessage.set(
-                  'You do not currently have access to any family trees.'
-                );
-                this.isLoading.set(false);
-                return;
-              }
+        if (!accessible.length) {
+          this.errorMessage.set(
+            'You do not currently have access to any family trees.'
+          );
+          this.isLoading.set(false);
+          return;
+        }
 
-              this.selectFamily(accessible[0].familyId);
-              this.isLoading.set(false);
-            },
-            error: () => {
-              this.errorMessage.set('Unable to load your family permissions.');
-              this.isLoading.set(false);
-            }
-          });
+        this.selectFamily(accessible[0].familyId);
+        this.isLoading.set(false);
       },
       error: () => {
         this.errorMessage.set(

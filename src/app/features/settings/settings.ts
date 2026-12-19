@@ -2,7 +2,6 @@
 
 @Component({
   selector: 'app-settings',
-  standalone: true,
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
 })

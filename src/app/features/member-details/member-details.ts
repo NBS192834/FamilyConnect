@@ -1,4 +1,5 @@
-﻿import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   FamilyMember,
@@ -16,7 +17,6 @@ interface MemberDetailsState {
 
 @Component({
   selector: 'app-member-details',
-  standalone: true,
   imports: [RouterLink],
   templateUrl: './member-details.html',
   styleUrl: './member-details.scss',
@@ -24,6 +24,7 @@ interface MemberDetailsState {
 export class MemberDetails implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly familyService = inject(FamilyMembersService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly member = signal<FamilyMember | null>(null);
   protected readonly parents = signal<FamilyMember[]>([]);
@@ -94,7 +95,8 @@ export class MemberDetails implements OnInit {
             errorMessage: 'Unable to load family member details.'
           }))
         );
-      })
+      }),
+      takeUntilDestroyed(this.destroyRef)
     ).subscribe(state => {
       this.member.set(state.member);
       this.parents.set(state.parents);

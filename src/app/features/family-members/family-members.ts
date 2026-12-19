@@ -1,6 +1,7 @@
-﻿import { RouterLink } from '@angular/router';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import {
   FamilyMember,
   FamilyMembersService
@@ -8,13 +9,13 @@ import {
 
 @Component({
   selector: 'app-family-members',
-  standalone: true,
   imports: [FormsModule, RouterLink],
   templateUrl: './family-members.html',
   styleUrl: './family-members.scss',
 })
 export class FamilyMembers implements OnInit {
   private readonly familyService = inject(FamilyMembersService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly members = signal<FamilyMember[]>([]);
   protected readonly isLoading = signal(true);
@@ -55,7 +56,9 @@ export class FamilyMembers implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set('');
 
-    this.familyService.getMembers().subscribe({
+    this.familyService.getMembers().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (members) => {
         this.members.set(members);
         this.isLoading.set(false);

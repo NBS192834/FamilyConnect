@@ -1,8 +1,6 @@
-﻿import { Component, OnInit, inject, signal } from '@angular/core';
-import {
-  FamilyActivity,
-  FamilyMembersService
-} from '../../core/services/family-members.service';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FamilyMembersService } from '../../core/services/family-members.service';
 
 interface DashboardStatistic {
   label: string;
@@ -26,12 +24,12 @@ interface PendingRequest {
 
 @Component({
   selector: 'app-dashboard',
-  standalone: true,
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
 export class Dashboard implements OnInit {
   private readonly familyService = inject(FamilyMembersService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly isLoading = signal(true);
   protected readonly errorMessage = signal('');
@@ -51,7 +49,9 @@ export class Dashboard implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set('');
 
-    this.familyService.getFamilyData().subscribe({
+    this.familyService.getFamilyData().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (data) => {
         const members = data.members;
 
@@ -94,18 +94,16 @@ export class Dashboard implements OnInit {
           members.map(member => [member.id, member])
         );
 
-        this.recentActivity = data.recentActivity.map(
-          (activity: FamilyActivity) => {
-            const member = membersById.get(activity.memberId);
+        this.recentActivity = data.recentActivity.map(activity => {
+          const member = membersById.get(activity.memberId);
 
-            return {
-              initials: member?.initials ?? '?',
-              name: member?.name ?? 'Family member',
-              action: activity.action,
-              time: activity.time
-            };
-          }
-        );
+          return {
+            initials: member?.initials ?? '?',
+            name: member?.name ?? 'Family member',
+            action: activity.action,
+            time: activity.time
+          };
+        });
 
         this.pendingRequests = pendingMembers.map(member => ({
           name: member.name,

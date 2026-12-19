@@ -162,23 +162,26 @@ export class FamilyMembersService {
 
   getAccessibleFamilies(userId?: number): Observable<FamilyTree[]> {
     return this.getFamilyData().pipe(
-      map(data => {
-        const effectiveUserId = userId ?? data.currentUserId;
-
-        const accessibleIds = new Set(
-          data.familyPermissions
-            .filter(permission =>
-              permission.userId === effectiveUserId &&
-              permission.canView
-            )
-            .map(permission => permission.familyId)
-        );
-
-        return data.families
-          .filter(family => accessibleIds.has(family.familyId))
-          .sort((a, b) => a.dropdownOrder - b.dropdownOrder);
-      })
+      map(data => this.getAccessibleFamiliesFromData(data, userId))
     );
+  }
+
+  getAccessibleFamiliesFromData(
+    data: FamilyData,
+    userId?: number
+  ): FamilyTree[] {
+    const effectiveUserId = userId ?? data.currentUserId;
+    const accessibleIds = new Set(
+      data.familyPermissions
+        .filter(permission =>
+          permission.userId === effectiveUserId && permission.canView
+        )
+        .map(permission => permission.familyId)
+    );
+
+    return data.families
+      .filter(family => accessibleIds.has(family.familyId))
+      .sort((a, b) => a.dropdownOrder - b.dropdownOrder);
   }
 
 
