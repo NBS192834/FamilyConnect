@@ -16,9 +16,7 @@ describe('MemberDetails', () => {
   let routeParams: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   let familyService: { getFamilyData: jest.Mock };
 
-  const createMember = (
-    overrides: Partial<FamilyMember> = {},
-  ): FamilyMember => ({
+  const createMember = (overrides: Partial<FamilyMember> = {}): FamilyMember => ({
     id: 1,
     name: 'Raghav Rao',
     email: 'raghav@example.com',
@@ -70,22 +68,14 @@ describe('MemberDetails', () => {
     initials: 'AR',
   });
 
-  const familyData = (members: FamilyMember[]): FamilyData =>
-    ({ members }) as FamilyData;
+  const familyData = (members: FamilyMember[]): FamilyData => ({ members }) as FamilyData;
 
   const getElement = <T extends HTMLElement>(selector: string): T =>
     fixture.nativeElement.querySelector(selector) as T;
 
   const setup = (
     id = '1',
-    response: Observable<FamilyData> = of(
-      familyData([
-        member,
-        mother,
-        spouse,
-        child,
-      ]),
-    ),
+    response: Observable<FamilyData> = of(familyData([member, mother, spouse, child])),
   ): void => {
     routeParams = new BehaviorSubject(convertToParamMap({ id }));
     familyService = {
@@ -171,16 +161,11 @@ describe('MemberDetails', () => {
   it('should display the member biography when available', () => {
     setup();
 
-    expect(getElement('.bio').textContent).toContain(
-      'Family administrator.',
-    );
+    expect(getElement('.bio').textContent).toContain('Family administrator.');
   });
 
   it('should not display the biography section when bio is empty', () => {
-    setup(
-      '1',
-      of(familyData([createMember({ bio: '' })])),
-    );
+    setup('1', of(familyData([createMember({ bio: '' })])));
 
     expect(fixture.nativeElement.querySelector('.bio')).toBeNull();
   });
@@ -208,19 +193,13 @@ describe('MemberDetails', () => {
   });
 
   it('should display the pending status class for a pending member', () => {
-    setup(
-      '1',
-      of(familyData([createMember({ status: 'Pending' })])),
-    );
+    setup('1', of(familyData([createMember({ status: 'Pending' })])));
 
     expect(getElement('.status').classList).toContain('pending');
   });
 
   it('should display empty relationship messages when no relatives exist', () => {
-    setup(
-      '1',
-      of(familyData([createMember()])),
-    );
+    setup('1', of(familyData([createMember()])));
 
     const content = fixture.nativeElement.textContent;
 
@@ -273,9 +252,7 @@ describe('MemberDetails', () => {
     (id) => {
       setup(id);
 
-      expect(getElement('[role="alert"]').textContent).toContain(
-        'Invalid family member ID.',
-      );
+      expect(getElement('[role="alert"]').textContent).toContain('Invalid family member ID.');
       expect(familyService.getFamilyData).not.toHaveBeenCalled();
     },
   );
@@ -283,9 +260,7 @@ describe('MemberDetails', () => {
   it('should display an error when the requested member does not exist', () => {
     setup('99');
 
-    expect(getElement('[role="alert"]').textContent).toContain(
-      'Family member not found.',
-    );
+    expect(getElement('[role="alert"]').textContent).toContain('Family member not found.');
   });
 
   it('should display an error when family data loading fails', () => {
@@ -328,9 +303,7 @@ describe('MemberDetails', () => {
     const response = new Subject<FamilyData>();
     setup('1', response.asObservable());
 
-    expect(getElement('[role="status"]').textContent).toContain(
-      'Loading member details...',
-    );
+    expect(getElement('[role="status"]').textContent).toContain('Loading member details...');
 
     response.next(familyData([member]));
     fixture.detectChanges();

@@ -1,7 +1,4 @@
-﻿import {
-  FamilyData,
-  FamilyMember,
-} from '../app/core/services/family-members.service';
+﻿import { FamilyData, FamilyMember } from '../app/core/services/family-members.service';
 
 export function createMockFamilyMember(
   id: number,
@@ -39,9 +36,7 @@ export function createMockFamilyMember(
   };
 }
 
-export function createDashboardFamilyData(
-  overrides: Partial<FamilyData> = {},
-): FamilyData {
+export function createDashboardFamilyData(overrides: Partial<FamilyData> = {}): FamilyData {
   return {
     schemaVersion: 1,
     asOfDate: '2026-12-20',

@@ -119,8 +119,8 @@ describe('Dashboard', () => {
     expect(element.querySelectorAll('.activity-item')).toHaveLength(0);
     expect(element.querySelectorAll('.request-item')).toHaveLength(0);
 
-    const values = Array.from(element.querySelectorAll('.stat-value')).map(
-      (item) => item.textContent?.trim(),
+    const values = Array.from(element.querySelectorAll('.stat-value')).map((item) =>
+      item.textContent?.trim(),
     );
 
     expect(values).toEqual(['0', '0', '0', '0']);
@@ -147,18 +147,14 @@ describe('Dashboard', () => {
   });
 
   it('should display an error when family data loading fails', () => {
-    service.getFamilyData.mockReturnValue(
-      throwError(() => new Error('Network error')),
-    );
+    service.getFamilyData.mockReturnValue(throwError(() => new Error('Network error')));
 
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
     const error = element.querySelector('[role="alert"]');
 
-    expect(error?.textContent).toContain(
-      'Unable to load dashboard data. Please try again.',
-    );
+    expect(error?.textContent).toContain('Unable to load dashboard data. Please try again.');
 
     expect(element.querySelector('[role="status"]')).toBeNull();
   });

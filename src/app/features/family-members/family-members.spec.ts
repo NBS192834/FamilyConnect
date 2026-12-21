@@ -70,11 +70,7 @@ describe('FamilyMembers', () => {
     fixture.detectChanges();
   };
 
-  const addMemberDirectly = (
-    name: string,
-    email: string,
-    relation = 'Other',
-  ): void => {
+  const addMemberDirectly = (name: string, email: string, relation = 'Other'): void => {
     const component = fixture.componentInstance;
 
     component.newMemberName = name;
@@ -125,9 +121,7 @@ describe('FamilyMembers', () => {
 
     fixture.detectChanges();
 
-    expect(getElement('[role="status"]').textContent).toContain(
-      'Loading family data...',
-    );
+    expect(getElement('[role="status"]').textContent).toContain('Loading family data...');
 
     response.next(members);
     fixture.detectChanges();
@@ -138,9 +132,7 @@ describe('FamilyMembers', () => {
   });
 
   it('should display an error when loading members fails', () => {
-    service.getMembers.mockReturnValue(
-      throwError(() => new Error('Network error')),
-    );
+    service.getMembers.mockReturnValue(throwError(() => new Error('Network error')));
 
     fixture.detectChanges();
 
@@ -167,9 +159,7 @@ describe('FamilyMembers', () => {
   it('should display member details and status in the directory', () => {
     fixture.detectChanges();
 
-    const rows = fixture.nativeElement.querySelectorAll(
-      '.members-table tbody tr',
-    );
+    const rows = fixture.nativeElement.querySelectorAll('.members-table tbody tr');
 
     expect(rows).toHaveLength(5);
     expect(rows[0].textContent).toContain('Raghav Rao');
@@ -184,9 +174,7 @@ describe('FamilyMembers', () => {
 
     setInput('[name="memberSearch"]', 'kamala');
 
-    const rows = fixture.nativeElement.querySelectorAll(
-      '.members-table tbody tr',
-    );
+    const rows = fixture.nativeElement.querySelectorAll('.members-table tbody tr');
 
     expect(rows).toHaveLength(1);
     expect(rows[0].textContent).toContain('Kamala Rao');
@@ -197,9 +185,7 @@ describe('FamilyMembers', () => {
 
     setInput('[name="memberSearch"]', 'vikram@example.com');
 
-    const rows = fixture.nativeElement.querySelectorAll(
-      '.members-table tbody tr',
-    );
+    const rows = fixture.nativeElement.querySelectorAll('.members-table tbody tr');
 
     expect(rows).toHaveLength(1);
     expect(rows[0].textContent).toContain('Vikram Rao');
@@ -210,9 +196,7 @@ describe('FamilyMembers', () => {
 
     setInput('[name="memberSearch"]', '  KAMALA  ');
 
-    const rows = fixture.nativeElement.querySelectorAll(
-      '.members-table tbody tr',
-    );
+    const rows = fixture.nativeElement.querySelectorAll('.members-table tbody tr');
 
     expect(rows).toHaveLength(1);
     expect(rows[0].textContent).toContain('Kamala Rao');
@@ -223,9 +207,7 @@ describe('FamilyMembers', () => {
 
     setSelect('[name="relationFilter"]', 'Mother');
 
-    const rows = fixture.nativeElement.querySelectorAll(
-      '.members-table tbody tr',
-    );
+    const rows = fixture.nativeElement.querySelectorAll('.members-table tbody tr');
 
     expect(rows).toHaveLength(1);
     expect(rows[0].textContent).toContain('Kamala Rao');
@@ -237,9 +219,7 @@ describe('FamilyMembers', () => {
     setInput('[name="memberSearch"]', 'rao');
     setSelect('[name="relationFilter"]', 'Brother');
 
-    const rows = fixture.nativeElement.querySelectorAll(
-      '.members-table tbody tr',
-    );
+    const rows = fixture.nativeElement.querySelectorAll('.members-table tbody tr');
 
     expect(rows).toHaveLength(1);
     expect(rows[0].textContent).toContain('Arjun Rao');
@@ -250,9 +230,7 @@ describe('FamilyMembers', () => {
 
     setInput('[name="memberSearch"]', 'person-not-found');
 
-    expect(
-      getElement('.empty-state').textContent,
-    ).toContain('No family members found');
+    expect(getElement('.empty-state').textContent).toContain('No family members found');
 
     expect(fixture.nativeElement.textContent).toContain('0 members found');
   });
@@ -264,17 +242,15 @@ describe('FamilyMembers', () => {
     setInput('[name="memberSearch"]', '');
     setSelect('[name="relationFilter"]', 'All');
 
-    expect(
-      fixture.nativeElement.querySelectorAll('.members-table tbody tr'),
-    ).toHaveLength(5);
+    expect(fixture.nativeElement.querySelectorAll('.members-table tbody tr')).toHaveLength(5);
   });
 
   it('should open the add-member form', () => {
     fixture.detectChanges();
 
-    const button = Array.from(
-      fixture.nativeElement.querySelectorAll('button'),
-    ).find((item: HTMLButtonElement) => item.textContent?.includes('Add Member'));
+    const button = Array.from(fixture.nativeElement.querySelectorAll('button')).find(
+      (item: HTMLButtonElement) => item.textContent?.includes('Add Member'),
+    );
 
     button?.click();
     fixture.detectChanges();
@@ -288,9 +264,7 @@ describe('FamilyMembers', () => {
 
     addMemberDirectly('Ananya Devi', 'ananya@example.com', 'Daughter');
 
-    const rows = fixture.nativeElement.querySelectorAll(
-      '.members-table tbody tr',
-    );
+    const rows = fixture.nativeElement.querySelectorAll('.members-table tbody tr');
 
     expect(rows).toHaveLength(6);
     expect(rows[0].textContent).toContain('Ananya Devi');
@@ -364,9 +338,9 @@ describe('FamilyMembers', () => {
   it('should cancel adding a member and reset the form', () => {
     fixture.detectChanges();
 
-    const button = Array.from(
-      fixture.nativeElement.querySelectorAll('button'),
-    ).find((item: HTMLButtonElement) => item.textContent?.includes('Add Member'));
+    const button = Array.from(fixture.nativeElement.querySelectorAll('button')).find(
+      (item: HTMLButtonElement) => item.textContent?.includes('Add Member'),
+    );
 
     button?.click();
     fixture.detectChanges();
@@ -379,17 +353,15 @@ describe('FamilyMembers', () => {
 
     expect(fixture.nativeElement.querySelector('.member-form')).toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain('Temporary Member');
-    expect(
-      fixture.nativeElement.querySelectorAll('.members-table tbody tr'),
-    ).toHaveLength(5);
+    expect(fixture.nativeElement.querySelectorAll('.members-table tbody tr')).toHaveLength(5);
   });
 
   it('should close the add-member form using the close button', () => {
     fixture.detectChanges();
 
-    const button = Array.from(
-      fixture.nativeElement.querySelectorAll('button'),
-    ).find((item: HTMLButtonElement) => item.textContent?.includes('Add Member'));
+    const button = Array.from(fixture.nativeElement.querySelectorAll('button')).find(
+      (item: HTMLButtonElement) => item.textContent?.includes('Add Member'),
+    );
 
     button?.click();
     fixture.detectChanges();

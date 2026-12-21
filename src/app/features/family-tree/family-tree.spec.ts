@@ -83,9 +83,7 @@ describe('FamilyTree', () => {
     const fixture = renderFamilyTree(data, []);
     const component = fixture.componentInstance;
 
-    expect(component.errorMessage()).toBe(
-      'You do not currently have access to any family trees.',
-    );
+    expect(component.errorMessage()).toBe('You do not currently have access to any family trees.');
     expect(component.isLoading()).toBe(false);
     fixture.destroy();
   });
@@ -96,9 +94,7 @@ describe('FamilyTree', () => {
 
     component.selectFamily('unknown-family');
 
-    expect(component.errorMessage()).toBe(
-      'You do not have access to this family tree.',
-    );
+    expect(component.errorMessage()).toBe('You do not have access to this family tree.');
     fixture.destroy();
   });
 
@@ -188,17 +184,11 @@ describe('FamilyTree', () => {
     component.currentChildIds = new Set([3]);
     component.currentSiblingIds = new Set([4]);
 
-    expect(
-      component.relationToCurrent({ id: 2, gender: 'Female', parentIds: [] }),
-    ).toBe('Mother');
+    expect(component.relationToCurrent({ id: 2, gender: 'Female', parentIds: [] })).toBe('Mother');
 
-    expect(
-      component.relationToCurrent({ id: 3, gender: 'Female' }),
-    ).toBe('Daughter');
+    expect(component.relationToCurrent({ id: 3, gender: 'Female' })).toBe('Daughter');
 
-    expect(
-      component.relationToCurrent({ id: 4, gender: 'Male' }),
-    ).toBe('Brother');
+    expect(component.relationToCurrent({ id: 4, gender: 'Male' })).toBe('Brother');
 
     fixture.destroy();
   });
@@ -210,13 +200,11 @@ describe('FamilyTree', () => {
     component.currentGrandparentIds = new Set([2]);
     component.currentGrandchildIds = new Set([3]);
 
-    expect(
-      component.relationToCurrent({ id: 2, gender: 'Female', parentIds: [] }),
-    ).toBe('Grandmother');
+    expect(component.relationToCurrent({ id: 2, gender: 'Female', parentIds: [] })).toBe(
+      'Grandmother',
+    );
 
-    expect(
-      component.relationToCurrent({ id: 3, gender: 'Male', parentIds: [] }),
-    ).toBe('Grandson');
+    expect(component.relationToCurrent({ id: 3, gender: 'Male', parentIds: [] })).toBe('Grandson');
 
     fixture.destroy();
   });
@@ -226,17 +214,11 @@ describe('FamilyTree', () => {
     const component = fixture.componentInstance;
 
     component.parentSiblingIds = new Set([2]);
-    component.currentSiblings = [
-      { id: 4, childrenIds: [3] },
-    ];
+    component.currentSiblings = [{ id: 4, childrenIds: [3] }];
 
-    expect(
-      component.relationToCurrent({ id: 2, gender: 'Female', parentIds: [] }),
-    ).toBe('Aunt');
+    expect(component.relationToCurrent({ id: 2, gender: 'Female', parentIds: [] })).toBe('Aunt');
 
-    expect(
-      component.relationToCurrent({ id: 3, gender: 'Male', parentIds: [] }),
-    ).toBe('Nephew');
+    expect(component.relationToCurrent({ id: 3, gender: 'Male', parentIds: [] })).toBe('Nephew');
 
     fixture.destroy();
   });
@@ -262,13 +244,11 @@ describe('FamilyTree', () => {
     const fixture = renderFamilyTree();
     const component = fixture.componentInstance;
 
-    component.currentSpouses = [
-      { id: 104, siblingIds: [2] },
-    ];
+    component.currentSpouses = [{ id: 104, siblingIds: [2] }];
 
-    expect(
-      component.relationToCurrent({ id: 2, gender: 'Female', parentIds: [] }),
-    ).toBe('Sister-in-law');
+    expect(component.relationToCurrent({ id: 2, gender: 'Female', parentIds: [] })).toBe(
+      'Sister-in-law',
+    );
 
     fixture.destroy();
   });
@@ -277,20 +257,16 @@ describe('FamilyTree', () => {
     const fixture = renderFamilyTree();
     const component = fixture.componentInstance;
 
-    component.currentSpouses = [
-      { id: 104, parentIds: [2], siblingIds: [] },
-    ];
-    component.currentChildren = [
-      { id: 103, spouseIds: [3] },
-    ];
+    component.currentSpouses = [{ id: 104, parentIds: [2], siblingIds: [] }];
+    component.currentChildren = [{ id: 103, spouseIds: [3] }];
 
-    expect(
-      component.relationToCurrent({ id: 2, gender: 'Female', parentIds: [] }),
-    ).toBe('Mother-in-law');
+    expect(component.relationToCurrent({ id: 2, gender: 'Female', parentIds: [] })).toBe(
+      'Mother-in-law',
+    );
 
-    expect(
-      component.relationToCurrent({ id: 3, gender: 'Male', parentIds: [] }),
-    ).toBe('Son-in-law');
+    expect(component.relationToCurrent({ id: 3, gender: 'Male', parentIds: [] })).toBe(
+      'Son-in-law',
+    );
 
     fixture.destroy();
   });
@@ -362,9 +338,7 @@ describe('FamilyTree', () => {
     const fixture = renderFamilyTree();
     const component = fixture.componentInstance;
 
-    expect(
-      component.isDivorced({ id: 500, status: 'Divorced' }),
-    ).toBe(true);
+    expect(component.isDivorced({ id: 500, status: 'Divorced' })).toBe(true);
 
     fixture.destroy();
   });
@@ -400,9 +374,7 @@ describe('FamilyTree', () => {
     const fixture = renderFamilyTree();
     const component = fixture.componentInstance;
 
-    expect(
-      component.getGeneration(100, new Set([101]), new Set([100]), new Map()),
-    ).toBe(1);
+    expect(component.getGeneration(100, new Set([101]), new Set([100]), new Map())).toBe(1);
 
     fixture.destroy();
   });
@@ -411,15 +383,9 @@ describe('FamilyTree', () => {
     const fixture = renderFamilyTree();
     const component = fixture.componentInstance;
 
-    expect(
-      component.getGeneration(
-        101,
-        new Set([101]),
-        new Set(),
-        new Map(),
-        new Set([101]),
-      ),
-    ).toBe(2);
+    expect(component.getGeneration(101, new Set([101]), new Set(), new Map(), new Set([101]))).toBe(
+      2,
+    );
 
     fixture.destroy();
   });
@@ -428,9 +394,7 @@ describe('FamilyTree', () => {
     const fixture = renderFamilyTree();
     const component = fixture.componentInstance;
 
-    expect(
-      component.getGeneration(101, new Set([101]), new Set(), new Map()),
-    ).toBe(2);
+    expect(component.getGeneration(101, new Set([101]), new Set(), new Map())).toBe(2);
 
     fixture.destroy();
   });
@@ -439,13 +403,9 @@ describe('FamilyTree', () => {
     const fixture = renderFamilyTree();
     const component = fixture.componentInstance;
 
-    const relationships = new Map([
-      [101, { parentIds: [999], type: 'ParentChild' }],
-    ]);
+    const relationships = new Map([[101, { parentIds: [999], type: 'ParentChild' }]]);
 
-    expect(
-      component.getGeneration(101, new Set([101]), new Set(), relationships),
-    ).toBe(2);
+    expect(component.getGeneration(101, new Set([101]), new Set(), relationships)).toBe(2);
 
     fixture.destroy();
   });
@@ -454,9 +414,7 @@ describe('FamilyTree', () => {
     const fixture = renderFamilyTree();
     const component = fixture.componentInstance;
 
-    expect(
-      component.relationToCurrent(component.member(106)),
-    ).toBe('Wife (deceased)');
+    expect(component.relationToCurrent(component.member(106))).toBe('Wife (deceased)');
 
     fixture.destroy();
   });
@@ -483,9 +441,7 @@ describe('FamilyTree', () => {
     const fixture = renderFamilyTree(data, data.families, new Error('Network failure'));
     const component = fixture.componentInstance;
 
-    expect(component.errorMessage()).toBe(
-      'Unable to load the family tree. Please try again.',
-    );
+    expect(component.errorMessage()).toBe('Unable to load the family tree. Please try again.');
     expect(component.isLoading()).toBe(false);
 
     fixture.destroy();
@@ -615,9 +571,7 @@ describe('FamilyTree', () => {
     const fixture = renderFamilyTree(data);
     const component = fixture.componentInstance;
 
-    const branch = component.branches().find(
-      (view: any) => view.branch.branchId === 'test-branch',
-    );
+    const branch = component.branches().find((view: any) => view.branch.branchId === 'test-branch');
 
     expect(branch).toBeDefined();
     expect(branch.connections.length).toBeGreaterThan(0);
@@ -653,14 +607,10 @@ describe('FamilyTree', () => {
     const fixture = renderFamilyTree(data);
     const component = fixture.componentInstance;
 
-    const branch = component.branches().find(
-      (view: any) => view.branch.branchId === 'test-branch',
-    );
+    const branch = component.branches().find((view: any) => view.branch.branchId === 'test-branch');
 
     expect(branch).toBeDefined();
-    expect(
-      branch.marriageGroups.every((group: any) => group.spouses.length === 2),
-    ).toBe(true);
+    expect(branch.marriageGroups.every((group: any) => group.spouses.length === 2)).toBe(true);
 
     fixture.destroy();
   });
@@ -679,11 +629,9 @@ describe('FamilyTree', () => {
     const fixture = renderFamilyTree(data);
     const component = fixture.componentInstance;
 
-    expect(
-      component.branches().some(
-        (view: any) => view.branch.branchId === 'empty-branch',
-      ),
-    ).toBe(false);
+    expect(component.branches().some((view: any) => view.branch.branchId === 'empty-branch')).toBe(
+      false,
+    );
 
     fixture.destroy();
   });
@@ -706,13 +654,11 @@ describe('FamilyTree', () => {
 
     const fixture = renderFamilyTree(data);
     const component = fixture.componentInstance;
-    const branch = component.branches().find(
-      (view: any) => view.branch.branchId === 'test-branch',
-    );
+    const branch = component.branches().find((view: any) => view.branch.branchId === 'test-branch');
 
-    expect(branch.connections.some(
-      (connection: any) => connection.childName === 'Unknown',
-    )).toBe(true);
+    expect(branch.connections.some((connection: any) => connection.childName === 'Unknown')).toBe(
+      true,
+    );
 
     fixture.destroy();
   });
@@ -756,9 +702,7 @@ describe('FamilyTree', () => {
 
     const fixture = renderFamilyTree(data);
     const component = fixture.componentInstance;
-    const branch = component.branches().find(
-      (view: any) => view.branch.branchId === 'test-branch',
-    );
+    const branch = component.branches().find((view: any) => view.branch.branchId === 'test-branch');
 
     const group = branch.marriageGroups.find(
       (item: any) => item.relationshipId === 'additional-marriage',
@@ -782,11 +726,13 @@ describe('FamilyTree', () => {
 
     jest.spyOn(component, 'marriageBetween').mockReturnValue(undefined);
 
-    expect(component.relationToCurrent({
-      id: 500,
-      gender: 'Female',
-      parentIds: [],
-    })).toBe('Extended family');
+    expect(
+      component.relationToCurrent({
+        id: 500,
+        gender: 'Female',
+        parentIds: [],
+      }),
+    ).toBe('Extended family');
 
     fixture.destroy();
   });
@@ -795,18 +741,19 @@ describe('FamilyTree', () => {
     const component = fixture.componentInstance;
 
     component.currentSpouses = [{ id: 104, siblingIds: [500] }];
-    jest.spyOn(component, 'marriageBetween').mockImplementation(
-      (firstId: number, secondId: number) =>
-        firstId === 101 && secondId === 104
-          ? ({ status: 'Divorced' } as any)
-          : undefined,
-    );
+    jest
+      .spyOn(component, 'marriageBetween')
+      .mockImplementation((firstId: number, secondId: number) =>
+        firstId === 101 && secondId === 104 ? ({ status: 'Divorced' } as any) : undefined,
+      );
 
-    expect(component.relationToCurrent({
-      id: 500,
-      gender: 'Male',
-      parentIds: [],
-    })).toBe('Former brother-in-law');
+    expect(
+      component.relationToCurrent({
+        id: 500,
+        gender: 'Male',
+        parentIds: [],
+      }),
+    ).toBe('Former brother-in-law');
 
     fixture.destroy();
   });
@@ -817,18 +764,19 @@ describe('FamilyTree', () => {
 
     component.currentSpouses = [];
     component.currentSiblings = [{ id: 200, childrenIds: [] }];
-    jest.spyOn(component, 'marriageBetween').mockImplementation(
-      (firstId: number, secondId: number) =>
-        firstId === 200 && secondId === 500
-          ? ({ status: 'Divorced' } as any)
-          : undefined,
-    );
+    jest
+      .spyOn(component, 'marriageBetween')
+      .mockImplementation((firstId: number, secondId: number) =>
+        firstId === 200 && secondId === 500 ? ({ status: 'Divorced' } as any) : undefined,
+      );
 
-    expect(component.relationToCurrent({
-      id: 500,
-      gender: 'Female',
-      parentIds: [],
-    })).toBe('Former sister-in-law');
+    expect(
+      component.relationToCurrent({
+        id: 500,
+        gender: 'Female',
+        parentIds: [],
+      }),
+    ).toBe('Former sister-in-law');
 
     fixture.destroy();
   });
@@ -839,20 +787,21 @@ describe('FamilyTree', () => {
 
     component.currentSpouses = [];
     component.currentSiblings = [{ id: 200, childrenIds: [] }];
-    jest.spyOn(component, 'marriageBetween').mockImplementation(
-      (firstId: number, secondId: number) =>
-        firstId === 200 && secondId === 500
-          ? ({ status: 'Widowed' } as any)
-          : undefined,
-    );
+    jest
+      .spyOn(component, 'marriageBetween')
+      .mockImplementation((firstId: number, secondId: number) =>
+        firstId === 200 && secondId === 500 ? ({ status: 'Widowed' } as any) : undefined,
+      );
 
-    expect(component.relationToCurrent({
-      id: 500,
-      gender: 'Female',
-      parentIds: [],
-      status: 'Deceased',
-      deathDate: '2020-01-01',
-    })).toBe('Sister-in-law (deceased)');
+    expect(
+      component.relationToCurrent({
+        id: 500,
+        gender: 'Female',
+        parentIds: [],
+        status: 'Deceased',
+        deathDate: '2020-01-01',
+      }),
+    ).toBe('Sister-in-law (deceased)');
 
     fixture.destroy();
   });
@@ -868,11 +817,13 @@ describe('FamilyTree', () => {
 
     const marriageSpy = jest.spyOn(component, 'marriageBetween');
 
-    expect(component.relationToCurrent({
-      id: 500,
-      gender: 'Male',
-      parentIds: [],
-    })).toBe('Extended family');
+    expect(
+      component.relationToCurrent({
+        id: 500,
+        gender: 'Male',
+        parentIds: [],
+      }),
+    ).toBe('Extended family');
 
     expect(marriageSpy).toHaveBeenCalledWith(101, 500);
     expect(marriageSpy).not.toHaveBeenCalledWith(500, 500);
@@ -887,18 +838,19 @@ describe('FamilyTree', () => {
     component.currentSiblings = [];
     component.parentSiblingIds = new Set([200]);
     component.parentSiblingCandidates = [{ id: 200 }];
-    jest.spyOn(component, 'marriageBetween').mockImplementation(
-      (firstId: number, secondId: number) =>
-        firstId === 200 && secondId === 500
-          ? ({ status: 'Active' } as any)
-          : undefined,
-    );
+    jest
+      .spyOn(component, 'marriageBetween')
+      .mockImplementation((firstId: number, secondId: number) =>
+        firstId === 200 && secondId === 500 ? ({ status: 'Active' } as any) : undefined,
+      );
 
-    expect(component.relationToCurrent({
-      id: 500,
-      gender: 'Male',
-      parentIds: [],
-    })).toBe('Uncle by marriage');
+    expect(
+      component.relationToCurrent({
+        id: 500,
+        gender: 'Male',
+        parentIds: [],
+      }),
+    ).toBe('Uncle by marriage');
 
     fixture.destroy();
   });
@@ -910,9 +862,7 @@ function renderFamilyTree(
   loadError?: Error,
 ): ComponentFixture<FamilyTreeComponent> {
   const familyService = {
-    getFamilyData: jest.fn(() =>
-      loadError ? throwError(() => loadError) : of(data),
-    ),
+    getFamilyData: jest.fn(() => (loadError ? throwError(() => loadError) : of(data))),
     getAccessibleFamiliesFromData: jest.fn(() => accessibleFamilies),
   } satisfies Pick<FamilyMembersService, 'getFamilyData' | 'getAccessibleFamiliesFromData'>;
 

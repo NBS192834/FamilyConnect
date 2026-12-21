@@ -231,7 +231,10 @@
               @if (branchView.connections.length) {
                 <div class="relationship-list">
                   <p class="relationship-heading">Direct parent-child relationships</p>
-                  @for (connection of branchView.connections; track connection.childName + '-' + $index) {
+                  @for (
+                    connection of branchView.connections;
+                    track connection.childName + '-' + $index
+                  ) {
                     <div class="relationship-link">
                       <span
                         class="relationship-color"

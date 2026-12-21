@@ -47,8 +47,6 @@ describe('Settings', () => {
 
     expect(card).toBeTruthy();
     expect(card.textContent).toContain('Application Settings');
-    expect(card.textContent).toContain(
-      'Settings options will be available here.',
-    );
+    expect(card.textContent).toContain('Settings options will be available here.');
   });
 });
