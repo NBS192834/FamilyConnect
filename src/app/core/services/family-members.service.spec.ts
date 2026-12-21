@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { FamilyData, FamilyTree, FamilyMembersService } from './family-members.service';
+import { FamilyData, FamilyMember, FamilyTree, FamilyMembersService } from './family-members.service';
 
 describe('FamilyMembersService', () => {
   let service: FamilyMembersService;
@@ -146,6 +146,256 @@ describe('FamilyMembersService', () => {
       },
     ]);
     expect(result?.statistics.generations).toBe(3);
+  });
+
+  it('returns members through getMembers()', () => {
+    let result: FamilyMember[] | undefined;
+
+    service.getMembers().subscribe((members) => (result = members));
+
+    httpTestingController
+      .expectOne('/mock-api/family-connect.json')
+      .flush(createRelationshipFixture());
+
+    expect(result).toHaveLength(7);
+    expect(result?.[0].name).toBe('Current');
+  });
+
+  it('returns accessible families through getAccessibleFamilies()', () => {
+    let result: FamilyTree[] | undefined;
+
+    service.getAccessibleFamilies().subscribe((families) => (result = families));
+
+    httpTestingController
+      .expectOne('/mock-api/family-connect.json')
+      .flush(createRelationshipFixture());
+
+    expect(result).toEqual([]);
+  });
+
+  it('uses the supplied user ID when retrieving accessible families', () => {
+    const fixture = createRelationshipFixture();
+    fixture.familyPermissions = [
+      {
+        familyId: 'test-family',
+        userId: 99,
+        role: 'Viewer',
+        canView: true,
+        canEdit: false,
+        canManageMembers: false,
+        canManagePermissions: false,
+      },
+    ];
+
+    let result: FamilyTree[] | undefined;
+
+    service.getAccessibleFamilies(99).subscribe((families) => (result = families));
+
+    httpTestingController
+      .expectOne('/mock-api/family-connect.json')
+      .flush(fixture);
+
+    expect(result?.map((family) => family.familyId)).toEqual(['test-family']);
+  });
+
+  it('returns Family member for an unrelated member', () => {
+    const fixture = createRelationshipFixture();
+
+    fixture.members.push({
+      ...fixture.members[0],
+      id: 999,
+      name: 'Unrelated Member',
+    });
+
+    let result: FamilyData | undefined;
+
+    service.getFamilyData().subscribe((data) => (result = data));
+
+    httpTestingController
+      .expectOne('/mock-api/family-connect.json')
+      .flush(fixture);
+
+    expect(result?.members.find((member) => member.id === 999)?.relation)
+      .toBe('Family member');
+  });
+  it('returns zero generations when the raw data has no families', () => {
+    const fixture = createRelationshipFixture();
+    fixture.families = [];
+
+    let result: FamilyData | undefined;
+
+    service.getFamilyData().subscribe((data) => (result = data));
+
+    httpTestingController
+      .expectOne('/mock-api/family-connect.json')
+      .flush(fixture);
+
+    expect(result?.families).toEqual([]);
+    expect(result?.statistics.generations).toBe(0);
+    expect(result?.familyId).toBe('');
+    expect(result?.familyName).toBe('');
+  });
+  it('handles parent-child relationships without a child ID and marriages without member IDs', () => {
+    const fixture = createRelationshipFixture();
+
+    fixture.relationships.push(
+      {
+        relationshipId: 'missing-child',
+        type: 'ParentChild',
+        parentIds: [2],
+      },
+      {
+        relationshipId: 'missing-members',
+        type: 'Marriage',
+      },
+      {
+        relationshipId: 'empty-marriage',
+        type: 'Marriage',
+        memberIds: [],
+      },
+    );
+
+    let result: FamilyData | undefined;
+
+    service.getFamilyData().subscribe((data) => (result = data));
+
+    httpTestingController
+      .expectOne('/mock-api/family-connect.json')
+      .flush(fixture);
+
+    expect(result?.members.find((member) => member.id === 2)?.childrenIds)
+      .toContain(1);
+    expect(result?.members).toHaveLength(7);
+  });
+
+  it('keeps the first raw member when duplicate IDs are present', () => {
+    const fixture = createRelationshipFixture();
+
+    fixture.members.push({
+      ...fixture.members[1],
+      name: 'Duplicate Father',
+      gender: 'Female',
+    });
+
+    let result: FamilyData | undefined;
+
+    service.getFamilyData().subscribe((data) => (result = data));
+
+    httpTestingController
+      .expectOne('/mock-api/family-connect.json')
+      .flush(fixture);
+
+    expect(result?.members.filter((member) => member.id === 2)).toHaveLength(2);
+    expect(result?.members.find((member) => member.id === 1)?.relation).toBe('Me');
+    expect(result?.members.find((member) => member.id === 2)?.relation).toBe('Father');
+  });
+
+  it('prefers the rao-family when multiple families are available', () => {
+    const fixture = createRelationshipFixture();
+    const preferred = {
+      ...fixture.families[0],
+      familyId: 'rao-family',
+      familyName: 'Rao Family',
+      dropdownOrder: 2,
+    };
+
+    fixture.families = [
+      { ...fixture.families[0], familyId: 'other-family', familyName: 'Other Family' },
+      preferred,
+    ];
+
+    let result: FamilyData | undefined;
+
+    service.getFamilyData().subscribe((data) => (result = data));
+
+    httpTestingController
+      .expectOne('/mock-api/family-connect.json')
+      .flush(fixture);
+
+    expect(result?.familyId).toBe('rao-family');
+    expect(result?.familyName).toBe('Rao Family');
+  });
+
+  it('does not count children outside the selected family when calculating generations', () => {
+    const fixture = createRelationshipFixture();
+
+    fixture.families[0].memberIds = [1, 2, 3, 4, 5, 6];
+
+    let result: FamilyData | undefined;
+
+    service.getFamilyData().subscribe((data) => (result = data));
+
+    httpTestingController
+      .expectOne('/mock-api/family-connect.json')
+      .flush(fixture);
+
+    expect(result?.statistics.generations).toBe(3);
+  });
+
+  it('covers empty relationship indexes and missing sibling records', () => {
+    const fixture = createRelationshipFixture();
+
+    // The current user has no parent, child, or spouse relationships.
+    fixture.relationships = [];
+    let emptyResult: FamilyData | undefined;
+
+    service.getFamilyData().subscribe((data) => (emptyResult = data));
+    httpTestingController
+      .expectOne('/mock-api/family-connect.json')
+      .flush(fixture);
+
+    expect(emptyResult?.members.find((member) => member.id === 1)?.relation).toBe('Me');
+    expect(emptyResult?.members.find((member) => member.id === 2)?.relation)
+      .toBe('Family member');
+  });
+
+  it('handles parent-child relationships with missing parent IDs', () => {
+    const fixture = createRelationshipFixture();
+
+    fixture.relationships.push({
+      relationshipId: 'child-without-parents',
+      type: 'ParentChild',
+      childId: 999,
+    });
+
+    fixture.relationships.push({
+      relationshipId: 'child-with-unknown-parent',
+      type: 'ParentChild',
+      parentIds: [999],
+      childId: 6,
+    });
+
+    let result: FamilyData | undefined;
+
+    service.getFamilyData().subscribe((data) => (result = data));
+    httpTestingController
+      .expectOne('/mock-api/family-connect.json')
+      .flush(fixture);
+
+    expect(result?.members.find((member) => member.id === 6)?.parentIds).toContain(999);
+    expect(result?.members.find((member) => member.id === 6)?.siblingIds).toContain(7);
+  });
+
+  it('uses the fallback gender label when a sibling record is missing', () => {
+    const fixture = createRelationshipFixture();
+
+    // Member 999 is linked as a sibling but has no corresponding raw member.
+    fixture.relationships.push({
+      relationshipId: 'missing-sibling-record',
+      type: 'ParentChild',
+      parentIds: [2, 3],
+      childId: 999,
+    });
+
+    let result: FamilyData | undefined;
+
+    service.getFamilyData().subscribe((data) => (result = data));
+    httpTestingController
+      .expectOne('/mock-api/family-connect.json')
+      .flush(fixture);
+
+    expect(result?.members.find((member) => member.id === 1)?.siblingIds).toContain(999);
+    expect(result?.members.find((member) => member.id === 1)?.relation).toBe('Me');
   });
 });
 

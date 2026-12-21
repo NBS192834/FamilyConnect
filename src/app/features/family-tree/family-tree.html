@@ -40,7 +40,7 @@
     </div>
 
     <div class="branch-legend">
-      @for (branch of branchLegend; track branch.branchId) {
+      @for (branch of branchLegend; track branch.branchId + '-' + $index) {
         <span class="branch-legend-item">
           <span class="branch-color" [style.background]="branch.color"></span>
           {{ branch.name }}
@@ -74,7 +74,7 @@
                   </span>
                 }
                 @if (isDeceased(person)) {
-                  <span class="status-label">Deceased · {{ person.deathDate }}</span>
+                  <span class="status-label"> Deceased · {{ person.deathDate }}</span>
                 }
               </a>
             }
@@ -88,7 +88,7 @@
         }
 
         <div class="branches-layout">
-          @for (branchView of branches(); track branchView.branch.branchId) {
+          @for (branchView of branches(); track branchView.branch.branchId + '-' + $index) {
             <section class="family-branch" [style.--branch-color]="branchView.branch.color">
               <header class="branch-heading">
                 <span class="branch-heading-dot"></span>
@@ -117,7 +117,7 @@
                       </div>
 
                       <div class="spouse-row">
-                        @for (person of group.spouses; track person.id) {
+                        @for (person of group.spouses; track person.id + '-' + $index) {
                           <a
                             class="member-node spouse-node"
                             [class.current-node]="isCurrentUser(person)"
@@ -161,7 +161,7 @@
                         </div>
 
                         <div class="children-row">
-                          @for (child of group.children; track child.id) {
+                          @for (child of group.children; track child.id + '-' + $index) {
                             <a
                               class="member-node child-node"
                               [class.current-node]="isCurrentUser(child)"
@@ -231,7 +231,7 @@
               @if (branchView.connections.length) {
                 <div class="relationship-list">
                   <p class="relationship-heading">Direct parent-child relationships</p>
-                  @for (connection of branchView.connections; track connection.childName) {
+                  @for (connection of branchView.connections; track connection.childName + '-' + $index) {
                     <div class="relationship-link">
                       <span
                         class="relationship-color"
