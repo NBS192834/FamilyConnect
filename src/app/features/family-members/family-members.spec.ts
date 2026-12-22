@@ -248,9 +248,9 @@ describe('FamilyMembers', () => {
   it('should open the add-member form', () => {
     fixture.detectChanges();
 
-    const button = (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]).find(
-      (item) => item.textContent?.includes('Add Member'),
-    );
+    const button = (
+      Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]
+    ).find((item) => item.textContent?.includes('Add Member'));
 
     button?.click();
     fixture.detectChanges();
@@ -338,9 +338,9 @@ describe('FamilyMembers', () => {
   it('should cancel adding a member and reset the form', () => {
     fixture.detectChanges();
 
-    const button = (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]).find(
-      (item) => item.textContent?.includes('Add Member'),
-    );
+    const button = (
+      Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]
+    ).find((item) => item.textContent?.includes('Add Member'));
 
     button?.click();
     fixture.detectChanges();
@@ -359,9 +359,9 @@ describe('FamilyMembers', () => {
   it('should close the add-member form using the close button', () => {
     fixture.detectChanges();
 
-    const button = (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]).find(
-      (item) => item.textContent?.includes('Add Member'),
-    );
+    const button = (
+      Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]
+    ).find((item) => item.textContent?.includes('Add Member'));
 
     button?.click();
     fixture.detectChanges();

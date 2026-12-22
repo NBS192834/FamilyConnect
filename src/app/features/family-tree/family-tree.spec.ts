@@ -660,9 +660,7 @@ describe('FamilyTree', () => {
     const component = fixture.componentInstance;
     const branch = component.branches().find((view) => view.branch.branchId === 'test-branch');
 
-    expect(branch!.connections.some((connection) => connection.childName === 'Unknown')).toBe(
-      true,
-    );
+    expect(branch!.connections.some((connection) => connection.childName === 'Unknown')).toBe(true);
 
     fixture.destroy();
   });
@@ -748,7 +746,14 @@ describe('FamilyTree', () => {
     jest
       .spyOn(component, 'marriageBetween')
       .mockImplementation((firstId: number, secondId: number) =>
-        firstId === 101 && secondId === 104 ? ({ relationshipId: 'stubbed-marriage', type: 'Marriage', memberIds: [101, 104], status: 'Divorced' } satisfies FamilyRelationship) : undefined,
+        firstId === 101 && secondId === 104
+          ? ({
+              relationshipId: 'stubbed-marriage',
+              type: 'Marriage',
+              memberIds: [101, 104],
+              status: 'Divorced',
+            } satisfies FamilyRelationship)
+          : undefined,
       );
 
     expect(
@@ -771,7 +776,14 @@ describe('FamilyTree', () => {
     jest
       .spyOn(component, 'marriageBetween')
       .mockImplementation((firstId: number, secondId: number) =>
-        firstId === 200 && secondId === 500 ? ({ relationshipId: 'stubbed-marriage', type: 'Marriage', memberIds: [200, 500], status: 'Divorced' } satisfies FamilyRelationship) : undefined,
+        firstId === 200 && secondId === 500
+          ? ({
+              relationshipId: 'stubbed-marriage',
+              type: 'Marriage',
+              memberIds: [200, 500],
+              status: 'Divorced',
+            } satisfies FamilyRelationship)
+          : undefined,
       );
 
     expect(
@@ -794,7 +806,14 @@ describe('FamilyTree', () => {
     jest
       .spyOn(component, 'marriageBetween')
       .mockImplementation((firstId: number, secondId: number) =>
-        firstId === 200 && secondId === 500 ? ({ relationshipId: 'stubbed-marriage', type: 'Marriage', memberIds: [200, 500], status: 'Widowed' } satisfies FamilyRelationship) : undefined,
+        firstId === 200 && secondId === 500
+          ? ({
+              relationshipId: 'stubbed-marriage',
+              type: 'Marriage',
+              memberIds: [200, 500],
+              status: 'Widowed',
+            } satisfies FamilyRelationship)
+          : undefined,
       );
 
     expect(
@@ -845,7 +864,14 @@ describe('FamilyTree', () => {
     jest
       .spyOn(component, 'marriageBetween')
       .mockImplementation((firstId: number, secondId: number) =>
-        firstId === 200 && secondId === 500 ? ({ relationshipId: 'stubbed-marriage', type: 'Marriage', memberIds: [200, 500], status: 'Active' } satisfies FamilyRelationship) : undefined,
+        firstId === 200 && secondId === 500
+          ? ({
+              relationshipId: 'stubbed-marriage',
+              type: 'Marriage',
+              memberIds: [200, 500],
+              status: 'Active',
+            } satisfies FamilyRelationship)
+          : undefined,
       );
 
     expect(

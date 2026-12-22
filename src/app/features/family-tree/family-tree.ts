@@ -202,9 +202,7 @@ export class FamilyTree implements OnInit {
     this.currentGrandchildIds = new Set(
       this.currentChildren.flatMap((child) => child.childrenIds ?? []),
     );
-    this.parentSiblingIds = new Set(
-      currentParents.flatMap((parent) => parent.siblingIds ?? []),
-    );
+    this.parentSiblingIds = new Set(currentParents.flatMap((parent) => parent.siblingIds ?? []));
 
     const currentParentParents = new Set(currentParents.flatMap((parent) => parent.parentIds));
     this.parentSiblingCandidates = members.filter(
@@ -539,9 +537,7 @@ export class FamilyTree implements OnInit {
     }
 
     // Nieces and nephews.
-    if (
-      this.currentSiblings.some((sibling) => sibling.childrenIds?.includes(member.id))
-    ) {
+    if (this.currentSiblings.some((sibling) => sibling.childrenIds?.includes(member.id))) {
       return genderLabel(member, 'Nephew', 'Niece');
     }
 
