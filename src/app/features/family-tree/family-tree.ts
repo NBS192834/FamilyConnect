@@ -11,6 +11,12 @@ import {
   FamilyMembersService,
 } from '../../core/services/family-members.service';
 
+export type FamilyMemberLike = Partial<FamilyMember> & Pick<FamilyMember, 'id'>;
+export type FamilyMemberSummary = Pick<FamilyMember, 'name'> &
+  Partial<Pick<FamilyMember, 'initials'>>;
+export type FamilyMemberDate = Partial<Pick<FamilyMember, 'dateOfBirth' | 'deathDate'>>;
+export type FamilyMemberStatus = Partial<Pick<FamilyMember, 'status' | 'deathDate'>>;
+
 interface BranchConnection {
   parentNames: string[];
   childName: string;
@@ -42,36 +48,36 @@ interface BranchView {
 export class FamilyTree implements OnInit {
   private readonly familyService = inject(FamilyMembersService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly membersById = new Map<number, FamilyMember>();
-  private readonly marriagesByMember = new Map<number, FamilyRelationship[]>();
+  readonly membersById = new Map<number, FamilyMember>();
+  readonly marriagesByMember = new Map<number, FamilyRelationship[]>();
   private readonly parentChildRelationshipsByChild = new Map<number, FamilyRelationship>();
   private readonly parentChildRelationshipsByParent = new Map<number, FamilyRelationship[]>();
-  private relationLabelCache = new WeakMap<FamilyMember, string>();
+  relationLabelCache = new WeakMap<FamilyMemberLike, string>();
   private parentChildRelationships: FamilyRelationship[] = [];
   private marriageRelationships: FamilyRelationship[] = [];
-  private currentChildren: FamilyMember[] = [];
-  private currentSiblings: FamilyMember[] = [];
-  private currentSpouses: FamilyMember[] = [];
-  private currentParentIds = new Set<number>();
-  private currentChildIds = new Set<number>();
-  private currentSiblingIds = new Set<number>();
-  private currentGrandparentIds = new Set<number>();
-  private currentGrandchildIds = new Set<number>();
-  private parentSiblingIds = new Set<number>();
-  private parentSiblingCandidates: FamilyMember[] = [];
+  currentChildren: FamilyMemberLike[] = [];
+  currentSiblings: FamilyMemberLike[] = [];
+  currentSpouses: FamilyMemberLike[] = [];
+  currentParentIds = new Set<number>();
+  currentChildIds = new Set<number>();
+  currentSiblingIds = new Set<number>();
+  currentGrandparentIds = new Set<number>();
+  currentGrandchildIds = new Set<number>();
+  parentSiblingIds = new Set<number>();
+  parentSiblingCandidates: FamilyMemberLike[] = [];
 
-  protected readonly currentUserId = signal<number | null>(null);
-  protected readonly members = signal<FamilyMember[]>([]);
-  protected readonly families = signal<FamilyTreeModel[]>([]);
-  protected readonly selectedFamilyId = signal('');
-  protected readonly currentMember = signal<FamilyMember | null>(null);
-  protected readonly rootMembers = signal<FamilyMember[]>([]);
-  protected readonly branches = signal<BranchView[]>([]);
-  protected readonly isLoading = signal(true);
-  protected readonly errorMessage = signal('');
-  protected readonly familyData = signal<FamilyData | null>(null);
+  readonly currentUserId = signal<number | null>(null);
+  readonly members = signal<FamilyMember[]>([]);
+  readonly families = signal<FamilyTreeModel[]>([]);
+  readonly selectedFamilyId = signal('');
+  readonly currentMember = signal<FamilyMember | null>(null);
+  readonly rootMembers = signal<FamilyMember[]>([]);
+  readonly branches = signal<BranchView[]>([]);
+  readonly isLoading = signal(true);
+  readonly errorMessage = signal('');
+  readonly familyData = signal<FamilyData | null>(null);
 
-  protected readonly selectedFamily = signal<FamilyTreeModel | null>(null);
+  readonly selectedFamily = signal<FamilyTreeModel | null>(null);
 
   ngOnInit(): void {
     this.familyService
@@ -193,8 +199,12 @@ export class FamilyTree implements OnInit {
     this.currentChildIds = currentChildIds;
     this.currentSiblingIds = new Set(this.currentSiblings.map((sibling) => sibling.id));
     this.currentGrandparentIds = new Set(currentParents.flatMap((parent) => parent.parentIds));
-    this.currentGrandchildIds = new Set(this.currentChildren.flatMap((child) => child.childrenIds));
-    this.parentSiblingIds = new Set(currentParents.flatMap((parent) => parent.siblingIds));
+    this.currentGrandchildIds = new Set(
+      this.currentChildren.flatMap((child) => child.childrenIds ?? []),
+    );
+    this.parentSiblingIds = new Set(
+      currentParents.flatMap((parent) => parent.siblingIds ?? []),
+    );
 
     const currentParentParents = new Set(currentParents.flatMap((parent) => parent.parentIds));
     this.parentSiblingCandidates = members.filter(
@@ -205,13 +215,13 @@ export class FamilyTree implements OnInit {
     );
   }
 
-  private marriageBetween(firstId: number, secondId: number): FamilyRelationship | undefined {
+  marriageBetween(firstId: number, secondId: number): FamilyRelationship | undefined {
     return this.marriagesByMember
       .get(firstId)
       ?.find((relationship) => relationship.memberIds?.includes(secondId));
   }
 
-  protected selectFamily(familyId: string): void {
+  selectFamily(familyId: string): void {
     const family = this.families().find((item) => item.familyId === familyId);
 
     if (!family) {
@@ -402,7 +412,7 @@ export class FamilyTree implements OnInit {
     this.branches.set(branchViews);
   }
 
-  private getGeneration(
+  getGeneration(
     memberId: number,
     branchMemberIds: Set<number>,
     rootIds: Set<number>,
@@ -440,15 +450,16 @@ export class FamilyTree implements OnInit {
     return parentGenerations.length ? Math.max(...parentGenerations) + 1 : 2;
   }
 
-  protected member(id: number): FamilyMember | undefined {
+  member(id: number): FamilyMember | undefined {
     return this.membersById.get(id) ?? this.members().find((person) => person.id === id);
   }
 
-  protected isCurrentUser(member: FamilyMember): boolean {
-    return member.id === this.currentUserId();
+  isCurrentUser(member: FamilyMember | undefined): boolean {
+    return member?.id === this.currentUserId();
   }
 
-  protected initials(member: FamilyMember): string {
+  initials(member: FamilyMemberSummary | undefined): string {
+    if (!member) return '';
     return (
       member.initials ||
       member.name
@@ -460,7 +471,9 @@ export class FamilyTree implements OnInit {
     );
   }
 
-  protected relationToCurrent(member: FamilyMember): string {
+  relationToCurrent(member: FamilyMemberLike | undefined): string {
+    if (!member) return 'Relative';
+
     const cachedLabel = this.relationLabelCache.get(member);
 
     if (cachedLabel !== undefined) {
@@ -472,16 +485,16 @@ export class FamilyTree implements OnInit {
     return label;
   }
 
-  private calculateRelationToCurrent(member: FamilyMember): string {
+  calculateRelationToCurrent(member: FamilyMemberLike): string {
     const current = this.currentMember();
 
     if (!current) return 'Relative';
     if (member.id === current.id) return 'Me';
 
-    const genderLabel = (person: FamilyMember, male: string, female: string): string =>
+    const genderLabel = (person: FamilyMemberLike, male: string, female: string): string =>
       person.gender === 'Female' ? female : male;
 
-    const withDeceasedSuffix = (label: string, person: FamilyMember): string =>
+    const withDeceasedSuffix = (label: string, person: FamilyMemberLike): string =>
       this.isDeceased(person) ? `${label} (deceased)` : label;
 
     // Direct parent relationship.
@@ -526,18 +539,20 @@ export class FamilyTree implements OnInit {
     }
 
     // Nieces and nephews.
-    if (this.currentSiblings.some((sibling) => sibling.childrenIds.includes(member.id))) {
+    if (
+      this.currentSiblings.some((sibling) => sibling.childrenIds?.includes(member.id))
+    ) {
       return genderLabel(member, 'Nephew', 'Niece');
     }
 
     // Cousins: children of parents' siblings.
-    if (member.parentIds.some((id) => this.parentSiblingIds.has(id))) {
+    if (member.parentIds?.some((id) => this.parentSiblingIds.has(id))) {
       return 'Cousin';
     }
 
     // Spouse's siblings, including former siblings-in-law.
     for (const spouse of this.currentSpouses) {
-      if (spouse.siblingIds.includes(member.id)) {
+      if (spouse.siblingIds?.includes(member.id)) {
         const marriage = this.marriageBetween(current.id, spouse.id);
 
         if (marriage?.status === 'Divorced') {
@@ -563,14 +578,14 @@ export class FamilyTree implements OnInit {
 
     // Parents-in-law.
     for (const spouse of this.currentSpouses) {
-      if (spouse.parentIds.includes(member.id)) {
+      if (spouse.parentIds?.includes(member.id)) {
         return genderLabel(member, 'Father-in-law', 'Mother-in-law');
       }
     }
 
     // Children-in-law.
     for (const child of this.currentChildren) {
-      if (child.spouseIds.includes(member.id)) {
+      if (child.spouseIds?.includes(member.id)) {
         return genderLabel(member, 'Son-in-law', 'Daughter-in-law');
       }
     }
@@ -591,7 +606,7 @@ export class FamilyTree implements OnInit {
     // Do not invent a relationship when the graph cannot establish one.
     return 'Extended family';
   }
-  protected memberAge(member: FamilyMember): number | null {
+  memberAge(member: FamilyMemberDate): number | null {
     if (!member.dateOfBirth) return null;
 
     const end = member.deathDate ? new Date(`${member.deathDate}T00:00:00`) : new Date();
@@ -613,19 +628,20 @@ export class FamilyTree implements OnInit {
     return age >= 0 ? age : null;
   }
 
-  protected get memberCount(): number {
+  get memberCount(): number {
     return this.selectedFamily()?.memberIds.length ?? 0;
   }
 
-  protected get branchLegend(): FamilyBranch[] {
+  get branchLegend(): FamilyBranch[] {
     return this.selectedFamily()?.branches ?? [];
   }
 
-  protected marriageHistory(member: FamilyMember): FamilyRelationship[] {
-    return [...(this.marriagesByMember.get(member.id) ?? [])];
+  marriageHistory(member: FamilyMemberLike | undefined): FamilyRelationship[] {
+    return member ? [...(this.marriagesByMember.get(member.id) ?? [])] : [];
   }
 
-  protected isDivorced(member: FamilyMember): boolean {
+  isDivorced(member: FamilyMemberLike | undefined): boolean {
+    if (!member) return false;
     if (member.status === 'Divorced') {
       return true;
     }
@@ -637,7 +653,7 @@ export class FamilyTree implements OnInit {
     return marriages.length > 0 && marriages.every((item) => item.status === 'Divorced');
   }
 
-  protected isDeceased(member: FamilyMember): boolean {
+  isDeceased(member: FamilyMemberStatus): boolean {
     return member.status === 'Deceased' || !!member.deathDate;
   }
 }

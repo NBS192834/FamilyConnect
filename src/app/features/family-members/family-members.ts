@@ -14,19 +14,19 @@ export class FamilyMembers implements OnInit {
   private readonly familyService = inject(FamilyMembersService);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly members = signal<FamilyMember[]>([]);
-  protected readonly isLoading = signal(true);
-  protected readonly errorMessage = signal('');
+  readonly members = signal<FamilyMember[]>([]);
+  readonly isLoading = signal(true);
+  readonly errorMessage = signal('');
 
-  protected searchTerm = '';
-  protected selectedRelation = 'All';
-  protected showAddForm = false;
+  searchTerm = '';
+  selectedRelation = 'All';
+  showAddForm = false;
 
-  protected newMemberName = '';
-  protected newMemberEmail = '';
-  protected newMemberRelation = 'Other';
+  newMemberName = '';
+  newMemberEmail = '';
+  newMemberRelation = 'Other';
 
-  protected readonly relations = [
+  readonly relations = [
     'All',
     'Father',
     'Mother',
@@ -49,7 +49,7 @@ export class FamilyMembers implements OnInit {
     this.loadMembers();
   }
 
-  protected loadMembers(): void {
+  loadMembers(): void {
     this.isLoading.set(true);
     this.errorMessage.set('');
 
@@ -68,7 +68,7 @@ export class FamilyMembers implements OnInit {
       });
   }
 
-  protected get filteredMembers(): FamilyMember[] {
+  get filteredMembers(): FamilyMember[] {
     const query = this.searchTerm.trim().toLowerCase();
 
     return this.members().filter((member) => {
@@ -84,15 +84,15 @@ export class FamilyMembers implements OnInit {
     });
   }
 
-  protected get activeCount(): number {
+  get activeCount(): number {
     return this.members().filter((member) => member.status === 'Active').length;
   }
 
-  protected get pendingCount(): number {
+  get pendingCount(): number {
     return this.members().filter((member) => member.status === 'Pending').length;
   }
 
-  protected addMember(): void {
+  addMember(): void {
     const name = this.newMemberName.trim();
     const email = this.newMemberEmail.trim();
 
@@ -138,7 +138,7 @@ export class FamilyMembers implements OnInit {
     this.showAddForm = false;
   }
 
-  protected cancelAdd(): void {
+  cancelAdd(): void {
     this.showAddForm = false;
     this.newMemberName = '';
     this.newMemberEmail = '';

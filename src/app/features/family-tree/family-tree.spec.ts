@@ -4,6 +4,7 @@ import { of, throwError } from 'rxjs';
 import {
   FamilyData,
   FamilyMember,
+  FamilyRelationship,
   FamilyMembersService,
 } from '../../core/services/family-members.service';
 import { FamilyTree as FamilyTreeComponent } from './family-tree';
@@ -359,7 +360,8 @@ describe('FamilyTree', () => {
   it('should use the fallback member lookup when the index does not contain a member', () => {
     const fixture = renderFamilyTree();
     const component = fixture.componentInstance;
-    const extraMember = {
+    const extraMember: FamilyMember = {
+      ...component.member(101)!,
       id: 500,
       name: 'Fallback Member',
     };
@@ -403,7 +405,9 @@ describe('FamilyTree', () => {
     const fixture = renderFamilyTree();
     const component = fixture.componentInstance;
 
-    const relationships = new Map([[101, { parentIds: [999], type: 'ParentChild' }]]);
+    const relationships = new Map<number, FamilyRelationship>([
+      [101, { relationshipId: 'missing-parent', type: 'ParentChild', parentIds: [999] }],
+    ]);
 
     expect(component.getGeneration(101, new Set([101]), new Set(), relationships)).toBe(2);
 
@@ -571,10 +575,10 @@ describe('FamilyTree', () => {
     const fixture = renderFamilyTree(data);
     const component = fixture.componentInstance;
 
-    const branch = component.branches().find((view: any) => view.branch.branchId === 'test-branch');
+    const branch = component.branches().find((view) => view.branch.branchId === 'test-branch');
 
     expect(branch).toBeDefined();
-    expect(branch.connections.length).toBeGreaterThan(0);
+    expect(branch!.connections.length).toBeGreaterThan(0);
 
     fixture.destroy();
   });
@@ -607,10 +611,10 @@ describe('FamilyTree', () => {
     const fixture = renderFamilyTree(data);
     const component = fixture.componentInstance;
 
-    const branch = component.branches().find((view: any) => view.branch.branchId === 'test-branch');
+    const branch = component.branches().find((view) => view.branch.branchId === 'test-branch');
 
     expect(branch).toBeDefined();
-    expect(branch.marriageGroups.every((group: any) => group.spouses.length === 2)).toBe(true);
+    expect(branch!.marriageGroups.every((group) => group.spouses.length === 2)).toBe(true);
 
     fixture.destroy();
   });
@@ -629,7 +633,7 @@ describe('FamilyTree', () => {
     const fixture = renderFamilyTree(data);
     const component = fixture.componentInstance;
 
-    expect(component.branches().some((view: any) => view.branch.branchId === 'empty-branch')).toBe(
+    expect(component.branches().some((view) => view.branch.branchId === 'empty-branch')).toBe(
       false,
     );
 
@@ -654,9 +658,9 @@ describe('FamilyTree', () => {
 
     const fixture = renderFamilyTree(data);
     const component = fixture.componentInstance;
-    const branch = component.branches().find((view: any) => view.branch.branchId === 'test-branch');
+    const branch = component.branches().find((view) => view.branch.branchId === 'test-branch');
 
-    expect(branch.connections.some((connection: any) => connection.childName === 'Unknown')).toBe(
+    expect(branch!.connections.some((connection) => connection.childName === 'Unknown')).toBe(
       true,
     );
 
@@ -702,15 +706,15 @@ describe('FamilyTree', () => {
 
     const fixture = renderFamilyTree(data);
     const component = fixture.componentInstance;
-    const branch = component.branches().find((view: any) => view.branch.branchId === 'test-branch');
+    const branch = component.branches().find((view) => view.branch.branchId === 'test-branch');
 
-    const group = branch.marriageGroups.find(
-      (item: any) => item.relationshipId === 'additional-marriage',
+    const group = branch!.marriageGroups.find(
+      (item) => item.relationshipId === 'additional-marriage',
     );
 
     expect(group).toBeDefined();
-    expect(group.spouses).toHaveLength(2);
-    expect(group.children).toEqual([]);
+    expect(group!.spouses).toHaveLength(2);
+    expect(group!.children).toEqual([]);
 
     fixture.destroy();
   });
@@ -744,7 +748,7 @@ describe('FamilyTree', () => {
     jest
       .spyOn(component, 'marriageBetween')
       .mockImplementation((firstId: number, secondId: number) =>
-        firstId === 101 && secondId === 104 ? ({ status: 'Divorced' } as any) : undefined,
+        firstId === 101 && secondId === 104 ? ({ relationshipId: 'stubbed-marriage', type: 'Marriage', memberIds: [101, 104], status: 'Divorced' } satisfies FamilyRelationship) : undefined,
       );
 
     expect(
@@ -767,7 +771,7 @@ describe('FamilyTree', () => {
     jest
       .spyOn(component, 'marriageBetween')
       .mockImplementation((firstId: number, secondId: number) =>
-        firstId === 200 && secondId === 500 ? ({ status: 'Divorced' } as any) : undefined,
+        firstId === 200 && secondId === 500 ? ({ relationshipId: 'stubbed-marriage', type: 'Marriage', memberIds: [200, 500], status: 'Divorced' } satisfies FamilyRelationship) : undefined,
       );
 
     expect(
@@ -790,7 +794,7 @@ describe('FamilyTree', () => {
     jest
       .spyOn(component, 'marriageBetween')
       .mockImplementation((firstId: number, secondId: number) =>
-        firstId === 200 && secondId === 500 ? ({ status: 'Widowed' } as any) : undefined,
+        firstId === 200 && secondId === 500 ? ({ relationshipId: 'stubbed-marriage', type: 'Marriage', memberIds: [200, 500], status: 'Widowed' } satisfies FamilyRelationship) : undefined,
       );
 
     expect(
@@ -841,7 +845,7 @@ describe('FamilyTree', () => {
     jest
       .spyOn(component, 'marriageBetween')
       .mockImplementation((firstId: number, secondId: number) =>
-        firstId === 200 && secondId === 500 ? ({ status: 'Active' } as any) : undefined,
+        firstId === 200 && secondId === 500 ? ({ relationshipId: 'stubbed-marriage', type: 'Marriage', memberIds: [200, 500], status: 'Active' } satisfies FamilyRelationship) : undefined,
       );
 
     expect(

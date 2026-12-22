@@ -394,10 +394,11 @@ function createFamily(familyId: string, dropdownOrder: number): FamilyTree {
   };
 }
 
-function createRelationshipFixture() {
-  const member = (id: number, name: string, gender: string) => ({
+function createRelationshipFixture(): FamilyData {
+  const member = (id: number, name: string, gender: string): FamilyMember => ({
     id,
     name,
+    relation: 'Family member',
     gender,
     dateOfBirth: '',
     email: '',
@@ -410,12 +411,20 @@ function createRelationshipFixture() {
     privacy: '',
     occupation: '',
     joinedAt: '',
+    parentIds: [],
+    spouseIds: [],
+    siblingIds: [],
+    childrenIds: [],
   });
 
   return {
     schemaVersion: 1,
     asOfDate: '',
     currentUserId: 1,
+    familyId: 'test-family',
+    familyName: 'Test Family',
+    familyDescription: '',
+    statistics: { generations: 3, familyBranches: 1 },
     members: [
       member(1, 'Current', 'Male'),
       member(2, 'Father', 'Male'),
@@ -471,8 +480,6 @@ function createRelationshipFixture() {
       },
     ],
     familyPermissions: [],
-    marriageStatusOptions: ['Active', 'Divorced', 'Widowed'],
-    memberStatusOptions: ['Active', 'Deceased', 'Divorced'],
-    permissionRoleOptions: ['Owner', 'Admin', 'Member', 'Viewer', 'None'],
+    recentActivity: [],
   };
 }
