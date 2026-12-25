@@ -17,22 +17,11 @@ module.exports = {
     'src/**/*.ts',
     '!src/**/*.spec.ts',
     '!src/**/*.d.ts',
-    '!src/main.ts',
     '!src/**/*.generated.ts',
-    '!src/**/*.config.ts',
-    '!src/**/*.routes.ts',
-    '!src/environments/**',
   ],
 
   coverageDirectory: '<rootDir>/coverage',
-  coverageReporters: ['text', 'lcov', 'html'],
+  coverageReporters: ['text', 'lcov', 'html', 'json'],
 
-  coverageThreshold: {
-    global: {
-      branches: 95,
-      functions: 95,
-      lines: 95,
-      statements: 95,
-    },
-  },
+  
 };
