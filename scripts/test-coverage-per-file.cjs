@@ -56,14 +56,12 @@ function calculateMetrics(entry) {
   const branches = entry.b || {};
   const statementMap = entry.statementMap || {};
 
-  const statementValues = Object.keys(statementMap).map(
-    (id) => statements[id] ?? 0
-  );
+  const statementValues = Object.keys(statementMap).map((id) => statements[id] ?? 0);
 
   const functionValues = Object.values(functions);
 
-  const branchValues = Object.values(branches).flatMap(
-    (values) => Array.isArray(values) ? values : []
+  const branchValues = Object.values(branches).flatMap((values) =>
+    Array.isArray(values) ? values : [],
   );
 
   // Istanbul line coverage: a line is covered only when
@@ -96,10 +94,10 @@ function printMetrics(file, metrics, status) {
 
   console.log(
     `${name.padEnd(48)} ` +
-    `${metrics.statements.toFixed(2).padStart(7)} ` +
-    `${metrics.branches.toFixed(2).padStart(7)} ` +
-    `${metrics.functions.toFixed(2).padStart(7)} ` +
-    `${metrics.lines.toFixed(2).padStart(7)}  ${status}`
+      `${metrics.statements.toFixed(2).padStart(7)} ` +
+      `${metrics.branches.toFixed(2).padStart(7)} ` +
+      `${metrics.functions.toFixed(2).padStart(7)} ` +
+      `${metrics.lines.toFixed(2).padStart(7)}  ${status}`,
   );
 }
 
@@ -118,11 +116,10 @@ try {
 
   console.log('\nRunning Angular Jest coverage...\n');
 
-  const testResult = spawnSync(
-    process.execPath,
-    [jestCli, '--coverage', '--runInBand'],
-    { cwd: root, stdio: 'inherit' }
-  );
+  const testResult = spawnSync(process.execPath, [jestCli, '--coverage', '--runInBand'], {
+    cwd: root,
+    stdio: 'inherit',
+  });
 
   if (testResult.error) throw testResult.error;
 
@@ -133,21 +130,17 @@ try {
   } else {
     if (!fs.existsSync(coverageFile)) {
       throw new Error(
-        'coverage-final.json was not generated. Check Jest JSON reporter configuration.'
+        'coverage-final.json was not generated. Check Jest JSON reporter configuration.',
       );
     }
 
     const coverage = JSON.parse(fs.readFileSync(coverageFile, 'utf8'));
 
     const coverageByPath = new Map(
-      Object.entries(coverage).map(([file, entry]) => [
-        path.resolve(file).toLowerCase(),
-        entry,
-      ])
+      Object.entries(coverage).map(([file, entry]) => [path.resolve(file).toLowerCase(), entry]),
     );
 
-    const productionFiles = findProductionFiles(sourceRoot)
-      .sort((a, b) => a.localeCompare(b));
+    const productionFiles = findProductionFiles(sourceRoot).sort((a, b) => a.localeCompare(b));
 
     if (productionFiles.length === 0) {
       throw new Error('No eligible production TypeScript files were found.');
@@ -156,8 +149,8 @@ try {
     console.log('\nPER-FILE COVERAGE (minimum 95% for every metric)\n');
     console.log(
       `${'File'.padEnd(48)} ${'Stmts'.padStart(7)} ` +
-      `${'Branch'.padStart(7)} ${'Funcs'.padStart(7)} ` +
-      `${'Lines'.padStart(7)}  Status`
+        `${'Branch'.padStart(7)} ${'Funcs'.padStart(7)} ` +
+        `${'Lines'.padStart(7)}  Status`,
     );
     console.log('-'.repeat(100));
 
@@ -181,9 +174,7 @@ try {
 
       const metrics = calculateMetrics(entry);
 
-      const passed = Object.values(metrics).every(
-        (value) => value + Number.EPSILON >= threshold
-      );
+      const passed = Object.values(metrics).every((value) => value + Number.EPSILON >= threshold);
 
       printMetrics(file, metrics, passed ? 'PASS' : 'FAIL');
 
@@ -203,13 +194,15 @@ try {
       for (const failure of failures) {
         console.error(
           path.relative(root, failure.file),
-          failure.missing ? 'is missing from coverage.' : failure.metrics
+          failure.missing ? 'is missing from coverage.' : failure.metrics,
         );
       }
 
       finalExitCode = 1;
     } else {
-      console.log('\nSUCCESS: Every eligible production TypeScript file meets 95% in all four metrics.');
+      console.log(
+        '\nSUCCESS: Every eligible production TypeScript file meets 95% in all four metrics.',
+      );
       finalExitCode = 0;
     }
   }

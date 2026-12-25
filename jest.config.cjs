@@ -22,6 +22,4 @@ module.exports = {
 
   coverageDirectory: '<rootDir>/coverage',
   coverageReporters: ['text', 'lcov', 'html', 'json'],
-
-  
 };

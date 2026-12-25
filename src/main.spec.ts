@@ -14,9 +14,7 @@ describe('Application entry point', () => {
   });
 
   it('bootstraps the App using the application configuration', () => {
-    const { bootstrapApplication } = jest.requireMock(
-      '@angular/platform-browser'
-    ) as {
+    const { bootstrapApplication } = jest.requireMock('@angular/platform-browser') as {
       bootstrapApplication: jest.Mock;
     };
 
@@ -32,18 +30,14 @@ describe('Application entry point', () => {
   });
 
   it('logs an error when application bootstrap fails', async () => {
-    const { bootstrapApplication } = jest.requireMock(
-      '@angular/platform-browser'
-    ) as {
+    const { bootstrapApplication } = jest.requireMock('@angular/platform-browser') as {
       bootstrapApplication: jest.Mock;
     };
 
     const bootstrapError = new Error('Application bootstrap failed');
     bootstrapApplication.mockRejectedValue(bootstrapError);
 
-    const consoleError = jest
-      .spyOn(console, 'error')
-      .mockImplementation(() => undefined);
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
     try {
       require('./main');
