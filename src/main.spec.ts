@@ -13,20 +13,22 @@ describe('Application entry point', () => {
     jest.clearAllMocks();
   });
 
-  it('bootstraps the App using the application configuration', () => {
+  it('bootstraps the App using the application configuration', async () => {
     const { bootstrapApplication } = jest.requireMock('@angular/platform-browser') as {
       bootstrapApplication: jest.Mock;
     };
 
     bootstrapApplication.mockResolvedValue(undefined);
 
-    const { App } = require('./app/app') as typeof import('./app/app');
-    const { appConfig } = require('./app/app.config') as typeof import('./app/app.config');
+    await jest.isolateModulesAsync(async () => {
+      const { App } = await import('./app/app');
+      const { appConfig } = await import('./app/app.config');
 
-    require('./main');
+      await import('./main');
 
-    expect(bootstrapApplication).toHaveBeenCalledTimes(1);
-    expect(bootstrapApplication).toHaveBeenCalledWith(App, appConfig);
+      expect(bootstrapApplication).toHaveBeenCalledTimes(1);
+      expect(bootstrapApplication).toHaveBeenCalledWith(App, appConfig);
+    });
   });
 
   it('logs an error when application bootstrap fails', async () => {
@@ -40,7 +42,9 @@ describe('Application entry point', () => {
     const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
     try {
-      require('./main');
+      await jest.isolateModulesAsync(async () => {
+        await import('./main');
+      });
 
       await new Promise<void>((resolve) => setTimeout(resolve, 0));
 
