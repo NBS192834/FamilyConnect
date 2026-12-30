@@ -2,7 +2,7 @@
   "name": "family-connect",
   "version": "0.1.0",
   "scripts": {
-    "local": "npm run build && npm run start",
+    "local": "npm run build \u0026\u0026 npm run start",
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
@@ -20,7 +20,9 @@
     "test:unit:watch:coverage": "jest --watchAll --coverage --runInBand",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run lint && npm run typecheck"
+    "check": "npm run lint \u0026\u0026 npm run typecheck",
+    "build:dev": "ng build --configuration development",
+    "build:prod": "ng build --configuration production"
   },
   "prettier": {
     "printWidth": 100,
