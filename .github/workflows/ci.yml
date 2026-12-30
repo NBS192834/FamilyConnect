@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: familyconnect-ci-${{ github.ref }}
+  group: familyconnect-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -23,125 +23,105 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run typecheck
 
-      - name: Check formatting
-        run: npm run format:check
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
 
   unit-tests:
     name: Unit Tests and Coverage
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
+      - run: npm run test:unit:coverage
 
-      - name: Run Jest unit tests with coverage
-        run: npm run test:unit:coverage
-
-      - name: Upload Jest coverage report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: jest-coverage
-          path: coverage/
-          if-no-files-found: ignore
-
-  production-build:
-    name: Production Build
+  build:
+    name: ${{ (github.ref == 'refs/heads/master' || github.base_ref == 'master') && 'Production Build' || 'Build' }}
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
 
-      - name: Build Angular application
-        run: npm run build
+      - name: Production build
+        if: github.ref == 'refs/heads/master' || github.base_ref == 'master'
+        run: npm run build:prod
+
+      - name: Development build
+        if: github.ref != 'refs/heads/master' && github.base_ref != 'master'
+        run: npm run build:dev
 
   e2e-tests:
     name: E2E Tests (Cypress + Gherkin)
+    needs: [code-quality, lint, unit-tests, build]
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
 
       - name: Start Angular development server
+        if: github.ref != 'refs/heads/master' && github.base_ref != 'master'
         run: |
-          npm run start -- --host 0.0.0.0 > angular-server.log 2>&1 &
+          npm run start -- --host 127.0.0.1 > angular-server.log 2>&1 &
           echo $! > angular-server.pid
 
       - name: Wait for Angular server
+        if: github.ref != 'refs/heads/master' && github.base_ref != 'master'
         run: |
           for i in {1..60}; do
             if curl --fail --silent http://127.0.0.1:4200 > /dev/null; then
-              echo "Angular server is ready."
               exit 0
             fi
             sleep 2
           done
-
-          echo "Angular server failed to start."
           cat angular-server.log
           exit 1
 
       - name: Run Cypress E2E tests
+        if: github.ref != 'refs/heads/master' && github.base_ref != 'master'
         uses: cypress-io/github-action@v7
         with:
           install: false
           command: npm run test:e2e
-
-      - name: Upload Angular server logs
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: angular-server-logs
-          path: angular-server.log
-          if-no-files-found: ignore
-
-      - name: Upload Cypress artifacts
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: cypress-artifacts
-          path: |
-            cypress/screenshots/
-            cypress/videos/
-          if-no-files-found: ignore

@@ -1,0 +1,40 @@
+﻿.settings-page {
+  padding: 2rem;
+}
+
+.page-heading {
+  margin-bottom: 2rem;
+
+  .eyebrow {
+    color: #2563eb;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+
+  h1 {
+    margin: 0.5rem 0;
+    color: #172554;
+    font-size: 1.8rem;
+  }
+
+  p {
+    color: #64748b;
+  }
+}
+
+.settings-card {
+  padding: 1.5rem;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+
+  h2 {
+    margin-top: 0;
+    color: #1e293b;
+  }
+
+  p {
+    color: #64748b;
+  }
+}

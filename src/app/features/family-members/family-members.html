@@ -1,0 +1,192 @@
+﻿<section class="members-page">
+  @if (isLoading()) {
+    <div class="data-message" role="status">Loading family data...</div>
+  }
+
+  @if (errorMessage()) {
+    <div class="data-error" role="alert">{{ errorMessage() }}</div>
+  }
+
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">FAMILY DIRECTORY</p>
+      <h1>Family Members</h1>
+      <p class="page-description">View and manage the people connected to your family.</p>
+    </div>
+
+    <button class="primary-button" type="button" (click)="showAddForm = !showAddForm">
+      <img class="button-icon" src="/icons/add.svg" alt="" aria-hidden="true" /> Add Member
+    </button>
+  </div>
+
+  <section class="summary-grid" aria-label="Member statistics">
+    <article class="summary-card">
+      <span class="summary-icon"
+        ><img src="/icons/member-total.svg" alt="" aria-hidden="true"
+      /></span>
+      <div>
+        <span>Total Members</span>
+        <strong>{{ members().length }}</strong>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <span class="summary-icon active-icon"
+        ><img src="/icons/member-active.svg" alt="" aria-hidden="true"
+      /></span>
+      <div>
+        <span>Active Members</span>
+        <strong>{{ activeCount }}</strong>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <span class="summary-icon pending-icon"
+        ><img src="/icons/member-pending.svg" alt="" aria-hidden="true"
+      /></span>
+      <div>
+        <span>Pending Members</span>
+        <strong>{{ pendingCount }}</strong>
+      </div>
+    </article>
+  </section>
+
+  @if (showAddForm) {
+    <section class="add-member-panel">
+      <div class="section-heading">
+        <div>
+          <h2>Add a Family Member</h2>
+          <p>Enter the basic details of the person you want to add.</p>
+        </div>
+        <button class="close-button" type="button" (click)="cancelAdd()" aria-label="Close form">
+          <img class="close-icon" src="/icons/close.svg" alt="" aria-hidden="true" />
+        </button>
+      </div>
+
+      <form class="member-form" (ngSubmit)="addMember()">
+        <label>
+          Full Name
+          <input
+            type="text"
+            name="memberName"
+            [(ngModel)]="newMemberName"
+            placeholder="Enter full name"
+            required
+          />
+        </label>
+
+        <label>
+          Email Address
+          <input
+            type="email"
+            name="memberEmail"
+            [(ngModel)]="newMemberEmail"
+            placeholder="Enter email address"
+            required
+          />
+        </label>
+
+        <label>
+          Relationship
+          <select name="memberRelation" [(ngModel)]="newMemberRelation" required>
+            @for (relation of relations; track relation) {
+              @if (relation !== 'All') {
+                <option [value]="relation">{{ relation }}</option>
+              }
+            }
+          </select>
+        </label>
+
+        <div class="form-actions">
+          <button class="secondary-button" type="button" (click)="cancelAdd()">Cancel</button>
+          <button class="primary-button" type="submit">Add Member</button>
+        </div>
+      </form>
+      <p class="form-note">
+        Prototype only: this member is added to the local screen and is not saved to the database.
+      </p>
+    </section>
+  }
+
+  <section class="directory-panel">
+    <div class="directory-heading">
+      <div>
+        <h2>All Members</h2>
+        <p>{{ filteredMembers.length }} members found</p>
+      </div>
+    </div>
+
+    <div class="filters">
+      <label class="search-box">
+        <img class="search-icon" src="/icons/search.svg" alt="" aria-hidden="true" />
+        <input
+          type="search"
+          name="memberSearch"
+          [(ngModel)]="searchTerm"
+          placeholder="Search by name or email..."
+          aria-label="Search family members"
+        />
+      </label>
+
+      <select
+        class="relation-filter"
+        name="relationFilter"
+        [(ngModel)]="selectedRelation"
+        aria-label="Filter by relationship"
+      >
+        @for (relation of relations; track relation) {
+          <option [value]="relation">
+            {{ relation === 'All' ? 'All Relationships' : relation }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="members-table-wrapper">
+      <table class="members-table">
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Relationship</th>
+            <th>Email Address</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (member of filteredMembers; track member.id) {
+            <tr>
+              <td>
+                <div class="member-identity">
+                  <span class="member-avatar">{{ member.initials }}</span>
+                  <a class="member-name-link" [routerLink]="['/members', member.id]">{{
+                    member.name
+                  }}</a>
+                </div>
+              </td>
+              <td>{{ member.relation }}</td>
+              <td class="email-cell">{{ member.email }}</td>
+              <td>
+                <span
+                  class="status-pill"
+                  [class.status-active]="member.status === 'Active'"
+                  [class.status-pending]="member.status === 'Pending'"
+                >
+                  {{ member.status }}
+                </span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="empty-state">
+                <img class="empty-icon" src="/icons/search.svg" alt="" aria-hidden="true" />
+                <strong>No family members found</strong>
+                <small>Try changing your search or relationship filter.</small>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>

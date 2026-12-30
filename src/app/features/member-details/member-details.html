@@ -1,0 +1,147 @@
+﻿<section class="details-page">
+  <a class="back-link" routerLink="/members">
+    <span aria-hidden="true">←</span>
+    Back to Family Members
+  </a>
+
+  @if (isLoading()) {
+    <div class="message" role="status">Loading member details...</div>
+  }
+
+  @if (errorMessage()) {
+    <div class="error-message" role="alert">{{ errorMessage() }}</div>
+  }
+
+  @if (member(); as person) {
+    <header class="page-heading">
+      <div>
+        <p class="eyebrow">FAMILY DIRECTORY</p>
+        <h1>Member Details</h1>
+        <p class="subtitle">Personal information and family connections.</p>
+      </div>
+      <span class="status" [class.pending]="person.status === 'Pending'">
+        {{ person.status }}
+      </span>
+    </header>
+
+    <section class="profile-card">
+      <div class="profile-avatar">{{ person.initials }}</div>
+
+      <div class="profile-heading">
+        <h2>{{ person.name }}</h2>
+        <p>{{ person.relation }}</p>
+        <span>{{ person.email }}</span>
+      </div>
+    </section>
+
+    <section class="content-card">
+      <h2>Personal Information</h2>
+
+      <div class="information-grid">
+        <div class="information-item">
+          <span>Full Name</span>
+          <strong>{{ person.name }}</strong>
+        </div>
+
+        <div class="information-item">
+          <span>Relationship</span>
+          <strong>{{ person.relation }}</strong>
+        </div>
+
+        <div class="information-item">
+          <span>Email Address</span>
+          <strong>{{ person.email || 'Not provided' }}</strong>
+        </div>
+
+        <div class="information-item">
+          <span>Phone Number</span>
+          <strong>{{ person.phone || 'Not provided' }}</strong>
+        </div>
+
+        <div class="information-item">
+          <span>Gender</span>
+          <strong>{{ person.gender || 'Not provided' }}</strong>
+        </div>
+
+        <div class="information-item">
+          <span>Date of Birth</span>
+          <strong>{{ person.dateOfBirth || 'Not provided' }}</strong>
+        </div>
+
+        <div class="information-item">
+          <span>Joined Date</span>
+          <strong>{{ person.joinedAt || 'Not provided' }}</strong>
+        </div>
+
+        <div class="information-item">
+          <span>Address</span>
+          <strong>{{ person.address || 'Not provided' }}</strong>
+        </div>
+      </div>
+    </section>
+
+    @if (person.bio) {
+      <section class="content-card">
+        <h2>About</h2>
+        <p class="bio">{{ person.bio }}</p>
+      </section>
+    }
+
+    <section class="content-card">
+      <h2>Family Relationships</h2>
+
+      <div class="relationship-groups">
+        <div class="relationship-group">
+          <h3>Parents</h3>
+          @if (parents().length) {
+            @for (relative of parents(); track relative.id) {
+              <a class="relative-item" [routerLink]="['/members', relative.id]">
+                <span class="relative-avatar">{{ relative.initials }}</span>
+                <span>
+                  <strong>{{ relative.name }}</strong>
+                  <small>{{ relative.relation }}</small>
+                </span>
+              </a>
+            }
+          } @else {
+            <p class="empty-state">No parent information available.</p>
+          }
+        </div>
+
+        <div class="relationship-group">
+          <h3>Spouse</h3>
+          @if (spouses().length) {
+            @for (relative of spouses(); track relative.id) {
+              <a class="relative-item" [routerLink]="['/members', relative.id]">
+                <span class="relative-avatar">{{ relative.initials }}</span>
+                <span>
+                  <strong>{{ relative.name }}</strong>
+                  <small>{{ relative.relation }}</small>
+                </span>
+              </a>
+            }
+          } @else {
+            <p class="empty-state">No spouse information available.</p>
+          }
+        </div>
+
+        <div class="relationship-group">
+          <h3>Children</h3>
+          @if (children().length) {
+            @for (relative of children(); track relative.id) {
+              <a class="relative-item" [routerLink]="['/members', relative.id]">
+                <span class="relative-avatar">{{ relative.initials }}</span>
+                <span>
+                  <strong>{{ relative.name }}</strong>
+                  <small>{{ relative.relation }}</small>
+                </span>
+              </a>
+            }
+          } @else {
+            <p class="empty-state">No children information available.</p>
+          }
+        </div>
+      </div>
+    </section>
+  }
+</section>

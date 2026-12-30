@@ -1,0 +1,188 @@
+<section class="dashboard">
+  @if (isLoading()) {
+    <div class="data-message" role="status">Loading family data...</div>
+  }
+
+  @if (errorMessage()) {
+    <div class="data-error" role="alert">{{ errorMessage() }}</div>
+  }
+
+  <div class="welcome-section">
+    <div>
+      <p class="eyebrow">FAMILY OVERVIEW</p>
+      <h1>Welcome to {{ familyName }}</h1>
+      <p class="welcome-description">{{ familyDescription }}</p>
+    </div>
+
+    <div class="welcome-date">
+      <span class="date-label">YOUR FAMILY SPACE</span>
+      <strong>One family. Many generations.</strong>
+    </div>
+  </div>
+
+  <section class="statistics-grid" aria-label="Family statistics">
+    @for (stat of statistics; track stat.label) {
+      <article class="stat-card">
+        <div class="stat-top">
+          <img class="stat-icon" [src]="'/icons/' + stat.icon + '.svg'" alt="" aria-hidden="true" />
+
+          <span class="stat-label">{{ stat.label }}</span>
+        </div>
+        <strong class="stat-value">{{ stat.value }}</strong>
+        <span class="stat-detail">{{ stat.detail }}</span>
+      </article>
+    }
+  </section>
+
+  <div class="dashboard-grid">
+    <section class="panel family-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Your Family</h2>
+          <p>A glimpse of your connected family</p>
+        </div>
+        <span class="panel-symbol">♧</span>
+      </div>
+
+      <div class="family-visual">
+        <div class="generation-label">FAMILY CONNECTIONS</div>
+
+        <div class="generation">
+          <div class="person-card">
+            <span class="person-avatar">GF</span>
+            <strong>Grandparents</strong>
+            <small>Older generation</small>
+          </div>
+        </div>
+
+        <div class="tree-connector"></div>
+
+        <div class="generation">
+          <div class="person-card">
+            <span class="person-avatar">P</span>
+            <strong>Parents</strong>
+            <small>Second generation</small>
+          </div>
+        </div>
+
+        <div class="tree-connector"></div>
+
+        <div class="generation generation-children">
+          <div class="person-card">
+            <span class="person-avatar">Y</span>
+            <strong>You</strong>
+            <small>Current generation</small>
+          </div>
+          <div class="person-card">
+            <span class="person-avatar">F</span>
+            <strong>Family</strong>
+            <small>Other members</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-footer">
+        <span>Explore your family relationships</span>
+        <span class="footer-arrow">→</span>
+      </div>
+    </section>
+
+    <section class="panel activity-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Recent Activity</h2>
+          <p>What's happening in your family</p>
+        </div>
+        <span class="panel-symbol">◷</span>
+      </div>
+
+      <div class="activity-list">
+        @for (activity of recentActivity; track activity.name) {
+          <div class="activity-item">
+            <span class="avatar">{{ activity.initials }}</span>
+            <div class="activity-content">
+              <p>
+                <strong>{{ activity.name }}</strong> {{ activity.action }}
+              </p>
+              <small>{{ activity.time }}</small>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="panel-footer">
+        <span>Showing recent family updates</span>
+      </div>
+    </section>
+
+    <section class="panel requests-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Pending Requests</h2>
+          <p>Family membership requests awaiting review</p>
+        </div>
+        <span class="request-count">{{ pendingRequests.length }}</span>
+      </div>
+
+      <div class="request-list">
+        @for (request of pendingRequests; track request.name) {
+          <div class="request-item">
+            <span class="avatar">{{ request.initials }}</span>
+            <div class="request-content">
+              <strong>{{ request.name }}</strong>
+              <small>{{ request.relation }}</small>
+            </div>
+            <span class="pending-label">Pending</span>
+          </div>
+        }
+      </div>
+
+      <div class="panel-footer">
+        <span>Only authorized reviewers can approve requests.</span>
+      </div>
+    </section>
+
+    <section class="panel quick-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Quick Access</h2>
+          <p>Common family activities</p>
+        </div>
+      </div>
+
+      <div class="quick-links">
+        <div class="quick-link">
+          <span class="quick-icon">＋</span>
+          <div>
+            <strong>Add a Family Member</strong>
+            <small>Expand your family connections</small>
+          </div>
+          <span class="quick-arrow">→</span>
+        </div>
+
+        <div class="quick-link">
+          <span class="quick-icon">♧</span>
+          <div>
+            <strong>Explore Family Tree</strong>
+            <small>Discover your family relationships</small>
+          </div>
+          <span class="quick-arrow">→</span>
+        </div>
+
+        <div class="quick-link">
+          <span class="quick-icon">⚙</span>
+          <div>
+            <strong>Family Settings</strong>
+            <small>Manage your family space</small>
+          </div>
+          <span class="quick-arrow">→</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="dashboard-footer">
+    <span>FamilyConnect</span>
+    <span>Preserving connections across generations.</span>
+  </footer>
+</section>
