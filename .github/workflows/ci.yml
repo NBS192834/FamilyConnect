@@ -65,7 +65,7 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run test:unit:coverage
+      - run: npm run test:coverage
 
   build:
     name: ${{ (github.ref == 'refs/heads/master' || github.base_ref == 'master') && 'Production Build' || (github.ref == 'refs/heads/preview' || github.base_ref == 'preview') && 'Staging Build' || 'Development Build' }}
