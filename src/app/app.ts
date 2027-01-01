@@ -1,4 +1,5 @@
 ﻿import { Component } from '@angular/core';
+import { environment } from '../environments/environment';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
@@ -7,4 +8,6 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
-export class App {}
+export class App {
+  protected readonly environmentName = environment.name;
+}
