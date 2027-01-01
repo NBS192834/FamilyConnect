@@ -1,4 +1,4 @@
-﻿import { Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
@@ -27,6 +27,12 @@ export const routes: Routes = [
     path: 'settings',
     loadComponent: () => import('./features/settings/settings').then((m) => m.Settings),
     title: 'Settings | FamilyConnect',
+  },
+  {
+    path: 'api-endpoints',
+    loadComponent: () =>
+      import('./features/api-endpoints/api-endpoints').then((m) => m.ApiEndpoints),
+    title: 'API Endpoints | FamilyConnect',
   },
   {
     path: '**',

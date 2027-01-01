@@ -1,6 +1,7 @@
-﻿import { Injectable, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { API_ENDPOINTS } from '../config/api-endpoints';
 
 export type MemberStatus = 'Active' | 'Pending' | 'Deceased' | 'Divorced';
 export type MarriageStatus = 'Active' | 'Divorced' | 'Widowed';
@@ -139,6 +140,12 @@ interface RawFamilyData {
   permissionRoleOptions: string[];
 }
 
+interface ApiResponse<T> {
+  status: string;
+  statusCode: number;
+  data: T;
+}
+
 interface IndexedParentChildRelationship {
   relationshipIndex: number;
   childId: number;
@@ -149,12 +156,12 @@ interface IndexedParentChildRelationship {
 })
 export class FamilyMembersService {
   private readonly http = inject(HttpClient);
-  private readonly dataUrl = '/mock-api/family-connect.json';
+  private readonly apiUrl = API_ENDPOINTS.familyData.url;
 
   getFamilyData(): Observable<FamilyData> {
     return this.http
-      .get<RawFamilyData>(this.dataUrl)
-      .pipe(map((rawData) => this.mapFamilyData(rawData)));
+      .get<ApiResponse<RawFamilyData>>(this.apiUrl)
+      .pipe(map((response) => this.mapFamilyData(response.data)));
   }
 
   getMembers(): Observable<FamilyMember[]> {
