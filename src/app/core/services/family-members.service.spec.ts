@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { environment } from '../../../environments/environment';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import {
@@ -7,6 +8,8 @@ import {
   FamilyTree,
   FamilyMembersService,
 } from './family-members.service';
+
+const FAMILY_DATA_URL = `${environment.apiBaseUrl}/family-data`;
 
 describe('FamilyMembersService', () => {
   let service: FamilyMembersService;
@@ -80,8 +83,8 @@ describe('FamilyMembersService', () => {
 
     service.getFamilyData().subscribe((data) => (result = data));
     httpTestingController
-      .expectOne('/mock-api/family-connect.json')
-      .flush(createRelationshipFixture());
+      .expectOne(FAMILY_DATA_URL)
+      .flush(createApiResponse(createRelationshipFixture()));
 
     expect(
       result?.members.map((member) => ({
@@ -159,8 +162,8 @@ describe('FamilyMembersService', () => {
     service.getMembers().subscribe((members) => (result = members));
 
     httpTestingController
-      .expectOne('/mock-api/family-connect.json')
-      .flush(createRelationshipFixture());
+      .expectOne(FAMILY_DATA_URL)
+      .flush(createApiResponse(createRelationshipFixture()));
 
     expect(result).toHaveLength(7);
     expect(result?.[0].name).toBe('Current');
@@ -172,8 +175,8 @@ describe('FamilyMembersService', () => {
     service.getAccessibleFamilies().subscribe((families) => (result = families));
 
     httpTestingController
-      .expectOne('/mock-api/family-connect.json')
-      .flush(createRelationshipFixture());
+      .expectOne(FAMILY_DATA_URL)
+      .flush(createApiResponse(createRelationshipFixture()));
 
     expect(result).toEqual([]);
   });
@@ -196,7 +199,7 @@ describe('FamilyMembersService', () => {
 
     service.getAccessibleFamilies(99).subscribe((families) => (result = families));
 
-    httpTestingController.expectOne('/mock-api/family-connect.json').flush(fixture);
+    httpTestingController.expectOne(FAMILY_DATA_URL).flush(createApiResponse(fixture));
 
     expect(result?.map((family) => family.familyId)).toEqual(['test-family']);
   });
@@ -214,7 +217,7 @@ describe('FamilyMembersService', () => {
 
     service.getFamilyData().subscribe((data) => (result = data));
 
-    httpTestingController.expectOne('/mock-api/family-connect.json').flush(fixture);
+    httpTestingController.expectOne(FAMILY_DATA_URL).flush(createApiResponse(fixture));
 
     expect(result?.members.find((member) => member.id === 999)?.relation).toBe('Family member');
   });
@@ -226,7 +229,7 @@ describe('FamilyMembersService', () => {
 
     service.getFamilyData().subscribe((data) => (result = data));
 
-    httpTestingController.expectOne('/mock-api/family-connect.json').flush(fixture);
+    httpTestingController.expectOne(FAMILY_DATA_URL).flush(createApiResponse(fixture));
 
     expect(result?.families).toEqual([]);
     expect(result?.statistics.generations).toBe(0);
@@ -257,7 +260,7 @@ describe('FamilyMembersService', () => {
 
     service.getFamilyData().subscribe((data) => (result = data));
 
-    httpTestingController.expectOne('/mock-api/family-connect.json').flush(fixture);
+    httpTestingController.expectOne(FAMILY_DATA_URL).flush(createApiResponse(fixture));
 
     expect(result?.members.find((member) => member.id === 2)?.childrenIds).toContain(1);
     expect(result?.members).toHaveLength(7);
@@ -276,7 +279,7 @@ describe('FamilyMembersService', () => {
 
     service.getFamilyData().subscribe((data) => (result = data));
 
-    httpTestingController.expectOne('/mock-api/family-connect.json').flush(fixture);
+    httpTestingController.expectOne(FAMILY_DATA_URL).flush(createApiResponse(fixture));
 
     expect(result?.members.filter((member) => member.id === 2)).toHaveLength(2);
     expect(result?.members.find((member) => member.id === 1)?.relation).toBe('Me');
@@ -301,7 +304,7 @@ describe('FamilyMembersService', () => {
 
     service.getFamilyData().subscribe((data) => (result = data));
 
-    httpTestingController.expectOne('/mock-api/family-connect.json').flush(fixture);
+    httpTestingController.expectOne(FAMILY_DATA_URL).flush(createApiResponse(fixture));
 
     expect(result?.familyId).toBe('rao-family');
     expect(result?.familyName).toBe('Rao Family');
@@ -316,7 +319,7 @@ describe('FamilyMembersService', () => {
 
     service.getFamilyData().subscribe((data) => (result = data));
 
-    httpTestingController.expectOne('/mock-api/family-connect.json').flush(fixture);
+    httpTestingController.expectOne(FAMILY_DATA_URL).flush(createApiResponse(fixture));
 
     expect(result?.statistics.generations).toBe(3);
   });
@@ -329,7 +332,7 @@ describe('FamilyMembersService', () => {
     let emptyResult: FamilyData | undefined;
 
     service.getFamilyData().subscribe((data) => (emptyResult = data));
-    httpTestingController.expectOne('/mock-api/family-connect.json').flush(fixture);
+    httpTestingController.expectOne(FAMILY_DATA_URL).flush(createApiResponse(fixture));
 
     expect(emptyResult?.members.find((member) => member.id === 1)?.relation).toBe('Me');
     expect(emptyResult?.members.find((member) => member.id === 2)?.relation).toBe('Family member');
@@ -354,7 +357,7 @@ describe('FamilyMembersService', () => {
     let result: FamilyData | undefined;
 
     service.getFamilyData().subscribe((data) => (result = data));
-    httpTestingController.expectOne('/mock-api/family-connect.json').flush(fixture);
+    httpTestingController.expectOne(FAMILY_DATA_URL).flush(createApiResponse(fixture));
 
     expect(result?.members.find((member) => member.id === 6)?.parentIds).toContain(999);
     expect(result?.members.find((member) => member.id === 6)?.siblingIds).toContain(7);
@@ -374,7 +377,7 @@ describe('FamilyMembersService', () => {
     let result: FamilyData | undefined;
 
     service.getFamilyData().subscribe((data) => (result = data));
-    httpTestingController.expectOne('/mock-api/family-connect.json').flush(fixture);
+    httpTestingController.expectOne(FAMILY_DATA_URL).flush(createApiResponse(fixture));
 
     expect(result?.members.find((member) => member.id === 1)?.siblingIds).toContain(999);
     expect(result?.members.find((member) => member.id === 1)?.relation).toBe('Me');
@@ -481,5 +484,13 @@ function createRelationshipFixture(): FamilyData {
     ],
     familyPermissions: [],
     recentActivity: [],
+  };
+}
+
+function createApiResponse<T>(data: T): { status: 'OK'; statusCode: number; data: T } {
+  return {
+    status: 'OK',
+    statusCode: 200,
+    data,
   };
 }

@@ -1,8 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Observable, Subject, of, throwError } from 'rxjs';
-import { FamilyData, FamilyMembersService } from '../../core/services/family-members.service';
+import {
+  FamilyData,
+  FamilyMember,
+  FamilyMembersService,
+} from '../../core/services/family-members.service';
 import { Dashboard } from './dashboard';
-import { createDashboardFamilyData } from '../../../testing/mock-data';
 
 describe('Dashboard', () => {
   let fixture: ComponentFixture<Dashboard>;
@@ -10,7 +13,7 @@ describe('Dashboard', () => {
 
   beforeEach(async () => {
     service = {
-      getFamilyData: jest.fn().mockReturnValue(of(createDashboardFamilyData())),
+      getFamilyData: jest.fn().mockReturnValue(of(createDashboardTestData())),
     };
 
     await TestBed.configureTestingModule({
@@ -100,7 +103,7 @@ describe('Dashboard', () => {
   it('should display empty statistics and lists when there are no members', () => {
     service.getFamilyData.mockReturnValue(
       of(
-        createDashboardFamilyData({
+        createDashboardTestData({
           members: [],
           recentActivity: [],
           statistics: {
@@ -138,7 +141,7 @@ describe('Dashboard', () => {
       'Loading family data...',
     );
 
-    response.next(createDashboardFamilyData());
+    response.next(createDashboardTestData());
     fixture.detectChanges();
 
     expect(element.querySelector('[role="status"]')).toBeNull();
@@ -177,3 +180,77 @@ describe('Dashboard', () => {
     expect(teardown).toHaveBeenCalledTimes(1);
   });
 });
+
+function createDashboardTestData(overrides: Partial<FamilyData> = {}): FamilyData {
+  const createMember = (
+    id: number,
+    name: string,
+    status: FamilyMember['status'] = 'Active',
+  ): FamilyMember => {
+    const initials = name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join('');
+
+    return {
+      id,
+      name,
+      email: `${name.toLowerCase().replaceAll(' ', '.')}@example.com`,
+      phone: '',
+      relation: id === 1 ? 'Me' : 'Family member',
+      status,
+      gender: '',
+      dateOfBirth: '',
+      joinedAt: '',
+      address: '',
+      initials,
+      bio: '',
+      privacy: '',
+      occupation: '',
+      deathDate: null,
+      parentIds: [],
+      spouseIds: [],
+      siblingIds: [],
+      childrenIds: [],
+    };
+  };
+
+  return {
+    schemaVersion: 1,
+    asOfDate: '2026-12-20',
+    currentUserId: 1,
+    familyId: 'family-1',
+    familyName: 'Rao Family',
+    familyDescription: 'Our family history',
+    statistics: {
+      generations: 4,
+      familyBranches: 3,
+    },
+    members: [
+      createMember(1, 'Raghav Rao'),
+      createMember(2, 'Kamala Rao', 'Pending'),
+      createMember(3, 'Arjun Rao', 'Pending'),
+    ],
+    families: [],
+    familyMemberships: [],
+    relationships: [],
+    familyPermissions: [],
+    recentActivity: [
+      {
+        id: 1,
+        memberId: 1,
+        action: 'updated the family profile',
+        time: 'Today',
+      },
+      {
+        id: 2,
+        memberId: 999,
+        action: 'added a family event',
+        time: 'Yesterday',
+      },
+    ],
+    ...overrides,
+  };
+}

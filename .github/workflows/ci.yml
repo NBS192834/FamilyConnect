@@ -4,10 +4,13 @@ on:
   push:
     branches:
       - master
+      - preview
+      - 'feature/**'
       - 'version-*'
   pull_request:
     branches:
       - master
+      - preview
       - 'version-*'
 
 permissions:
@@ -62,10 +65,10 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run test:unit:coverage
+      - run: npm run test:coverage
 
   build:
-    name: ${{ (github.ref == 'refs/heads/master' || github.base_ref == 'master') && 'Production Build' || 'Build' }}
+    name: ${{ (github.ref == 'refs/heads/master' || github.base_ref == 'master') && 'Production Build' || (github.ref == 'refs/heads/preview' || github.base_ref == 'preview') && 'Staging Build' || 'Development Build' }}
     runs-on: ubuntu-latest
 
     steps:
@@ -82,8 +85,12 @@ jobs:
         if: github.ref == 'refs/heads/master' || github.base_ref == 'master'
         run: npm run build:prod
 
+      - name: Staging build
+        if: github.ref == 'refs/heads/preview' || github.base_ref == 'preview'
+        run: npm run build:staging
+
       - name: Development build
-        if: github.ref != 'refs/heads/master' && github.base_ref != 'master'
+        if: github.ref != 'refs/heads/master' && github.base_ref != 'master' && github.ref != 'refs/heads/preview' && github.base_ref != 'preview'
         run: npm run build:dev
 
   e2e-tests:

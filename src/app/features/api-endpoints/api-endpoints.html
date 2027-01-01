@@ -1,0 +1,99 @@
+<section class="api-endpoints-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Developer tools</p>
+      <h1>API Endpoints</h1>
+      <p class="page-description">
+        Backend endpoints consumed by the FamilyConnect frontend and their live responses.
+      </p>
+    </div>
+
+    <button class="refresh-button" type="button" (click)="refresh()" [disabled]="isLoading()">
+      <span aria-hidden="true">↻</span>
+      {{ isLoading() ? 'Refreshing...' : 'Refresh response' }}
+    </button>
+  </header>
+
+  <section class="endpoint-card" aria-labelledby="family-data-heading">
+    <div class="endpoint-heading">
+      <div class="method-chip">GET</div>
+
+      <div class="endpoint-title">
+        <h2 id="family-data-heading">{{ endpoint.name }}</h2>
+        <p>{{ endpoint.description }}</p>
+      </div>
+
+      <span class="endpoint-count">1 registered endpoint</span>
+    </div>
+
+    <div class="endpoint-details">
+      <div class="detail-item">
+        <span class="detail-label">Configured backend URL</span>
+        <a class="endpoint-url" [href]="endpointUrl" target="_blank" rel="noopener noreferrer">
+          {{ endpointUrl }}
+        </a>
+      </div>
+
+      <div class="detail-item">
+        <span class="detail-label">API route</span>
+        <code>{{ endpoint.method }} {{ endpoint.path }}</code>
+      </div>
+
+      <div class="detail-item">
+        <span class="detail-label">Frontend service</span>
+        <code>{{ endpoint.consumedBy }}</code>
+      </div>
+    </div>
+
+    <section class="response-panel" aria-labelledby="response-heading">
+      <header class="response-header">
+        <div>
+          <h3 id="response-heading">Latest response</h3>
+          <p>Live response received from the backend API.</p>
+        </div>
+
+        <span
+          class="status-pill"
+          [class.success]="isSuccess()"
+          [class.failure]="!!errorMessage()"
+          [class.pending]="!isSuccess() && !errorMessage()"
+          aria-live="polite"
+        >
+          {{ statusLabel() }}
+        </span>
+      </header>
+
+      @if (errorMessage()) {
+        <div class="error-message" role="alert">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      @if (isLoading() && responseBody() === undefined) {
+        <div class="loading-state" role="status">
+          Connecting to the backend and retrieving the response...
+        </div>
+      }
+
+      @if (responseBody() !== undefined) {
+        <div class="response-meta">
+          <span>HTTP status: {{ statusCode() }}</span>
+          <span>{{ statusText() }}</span>
+        </div>
+
+        <pre
+          class="response-json"
+          aria-label="API response JSON"
+        ><code>{{ formattedResponse() }}</code></pre>
+      }
+
+      @if (!isLoading() && responseBody() === undefined && !errorMessage()) {
+        <div class="empty-state">No response has been received yet.</div>
+      }
+
+      <footer class="response-footer">
+        <span>Last checked: {{ checkedAtLabel() }}</span>
+      </footer>
+    </section>
+  </section>
+</section>
