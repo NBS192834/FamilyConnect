@@ -14,6 +14,95 @@
     </button>
   </header>
 
+  <section class="endpoint-card health-endpoint-card" aria-labelledby="health-heading">
+    <div class="endpoint-heading">
+      <div class="method-chip">GET</div>
+      <div class="endpoint-title">
+        <h2 id="health-heading">{{ healthEndpoint.name }}</h2>
+        <p>{{ healthEndpoint.description }}</p>
+      </div>
+      <span class="endpoint-count">Endpoint 1 of 2</span>
+    </div>
+
+    <div class="endpoint-details">
+      <div class="detail-item">
+        <span class="detail-label">Configured backend URL</span>
+        <a
+          class="endpoint-url"
+          [href]="healthEndpoint.url"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {{ healthEndpoint.url }}
+        </a>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">API route</span>
+        <code>{{ healthEndpoint.method }} {{ healthEndpoint.path }}</code>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Frontend service</span>
+        <code>{{ healthEndpoint.consumedBy }}</code>
+      </div>
+    </div>
+
+    <section class="response-panel" aria-labelledby="health-response-heading">
+      <header class="response-header">
+        <div>
+          <h3 id="health-response-heading">Latest health response</h3>
+          <p>Automatically checked on startup and every 60 seconds.</p>
+        </div>
+        <div class="response-actions">
+          <span
+            class="status-pill"
+            [class.success]="health.state() === 'healthy'"
+            [class.failure]="health.state() === 'unhealthy' || health.state() === 'disconnected'"
+            [class.pending]="health.state() === 'checking'"
+            aria-live="polite"
+          >
+            {{ health.statusLabel() }}
+          </span>
+          <button
+            class="health-refresh-button"
+            type="button"
+            (click)="refreshHealth()"
+            [disabled]="health.isChecking()"
+          >
+            {{ health.isChecking() ? 'Checking...' : 'Check now' }}
+          </button>
+        </div>
+      </header>
+
+      @if (health.errorMessage()) {
+        <div class="error-message" role="alert">{{ health.errorMessage() }}</div>
+      }
+
+      @if (health.isChecking() && health.responseBody() === null && !health.errorMessage()) {
+        <div class="loading-state" role="status">
+          Connecting to the backend and checking application health...
+        </div>
+      }
+
+      @if (health.responseBody() !== null) {
+        <div class="response-meta">
+          <span>HTTP status: {{ health.httpStatus() }}</span>
+          <span>{{ health.statusText() }}</span>
+        </div>
+        <pre
+          class="response-json"
+          aria-label="Health API response JSON"
+        ><code>{{ health.formattedResponse() }}</code></pre>
+      }
+
+      @if (!health.isChecking() && health.responseBody() === null && !health.errorMessage()) {
+        <div class="empty-state">No health response has been received yet.</div>
+      }
+
+      <footer class="response-footer">
+        <span>Last checked: {{ health.checkedAtLabel() }}</span>
+      </footer>
+    </section>
+  </section>
   <section class="endpoint-card" aria-labelledby="family-data-heading">
     <div class="endpoint-heading">
       <div class="method-chip">GET</div>
@@ -23,7 +112,7 @@
         <p>{{ endpoint.description }}</p>
       </div>
 
-      <span class="endpoint-count">1 registered endpoint</span>
+      <span class="endpoint-count">Endpoint 2 of 2</span>
     </div>
 
     <div class="endpoint-details">
