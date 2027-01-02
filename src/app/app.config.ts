@@ -1,9 +1,14 @@
-﻿import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+﻿import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideHttpClient } from '@angular/common/http';
 
 import { routes } from './app.routes';
+import { apiCacheInterceptor } from './core/services/api-cache.service';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideHttpClient(), provideBrowserGlobalErrorListeners(), provideRouter(routes)],
+  providers: [
+    provideHttpClient(withInterceptors([apiCacheInterceptor])),
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+  ],
 };
