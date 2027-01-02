@@ -10,6 +10,7 @@ import {
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { API_ENDPOINTS } from '../../core/config/api-endpoints';
+import { HealthService } from '../../core/services/health.service';
 
 @Component({
   selector: 'app-api-endpoints',
@@ -20,8 +21,11 @@ import { API_ENDPOINTS } from '../../core/config/api-endpoints';
 export class ApiEndpoints implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly healthService = inject(HealthService);
 
   protected readonly endpoint = API_ENDPOINTS.familyData;
+  protected readonly healthEndpoint = API_ENDPOINTS.health;
+  protected readonly health = this.healthService;
   protected readonly endpointUrl = this.endpoint.url;
 
   protected readonly isLoading = signal(false);
@@ -69,6 +73,10 @@ export class ApiEndpoints implements OnInit {
 
   ngOnInit(): void {
     this.refresh();
+  }
+
+  protected refreshHealth(): void {
+    this.healthService.refresh();
   }
 
   protected refresh(): void {

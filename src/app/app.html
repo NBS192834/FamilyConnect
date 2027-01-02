@@ -100,9 +100,16 @@
         </a>
       </nav>
 
-      <div class="sidebar-footer">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span>Cloud connection not configured</span>
+      <div class="sidebar-footer" role="status" aria-live="polite" aria-atomic="true">
+        <span
+          class="status-dot"
+          [class.status-dot--checking]="health.state() === 'checking'"
+          [class.status-dot--healthy]="health.state() === 'healthy'"
+          [class.status-dot--unhealthy]="health.state() === 'unhealthy'"
+          [class.status-dot--disconnected]="health.state() === 'disconnected'"
+          aria-hidden="true"
+        ></span>
+        <span>{{ health.statusLabel() }}</span>
       </div>
     </aside>
 

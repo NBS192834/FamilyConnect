@@ -211,3 +211,15 @@
 .nav-item.active .nav-icon {
   color: #2563eb;
 }
+.status-dot--checking {
+  background: #f59e0b;
+}
+
+.status-dot--healthy {
+  background: #16a34a;
+}
+
+.status-dot--unhealthy,
+.status-dot--disconnected {
+  background: #dc2626;
+}
